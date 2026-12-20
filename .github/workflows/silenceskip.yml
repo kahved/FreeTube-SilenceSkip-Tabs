@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths-ignore:
       - README.md
+      - BUILD.md
       - docs/silence-player.png
   workflow_dispatch:
     inputs:
@@ -34,18 +35,17 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: '24.23.0'
+          node-version-file: package.json
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
         with:
-          version: '11.29.1'
           cache: false
       - run: pnpm install --frozen-lockfile
       - name: Lint test files
-        run: pnpm exec eslint "tests/**/*.mjs"
+        run: pnpm run lint:tests
       - name: Run all tests
-        run: node --test "tests/**/*.test.mjs"
-      - run: pnpm run build:silenceskip
+        run: pnpm test
+      - run: pnpm run build:skiptabs
         env:
           BUILD_NUMBER: ${{ runner.os == 'Linux' && format('{0}.{1}', github.run_number, github.run_attempt) || '' }}
       - name: Check package names and calculate hashes

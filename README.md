@@ -48,7 +48,7 @@ When watch and search history are both enabled, the app saves open page addresse
 ### Tabs and SilenceSkip file map
 
 <details>
-<summary><strong>51 files</strong> · 33 added · 18 modified</summary>
+<summary><strong>52 files</strong> · 34 added · 18 modified</summary>
 
 Compared with [FreeTube at `3aa69f1`](https://github.com/FreeTubeApp/FreeTube/tree/3aa69f164441bb432d7410b0e27b81e2119bb0ac). Unchanged files are omitted.
 
@@ -187,6 +187,7 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/upstream-check.test.mjs"><code>upstream-check.test.mjs</code></a></li>
 </ul>
 </details></li>
+<li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/BUILD.md"><code>BUILD.md</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/README.md"><code>README.md</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">Diff</a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/SECURITY.md"><code>SECURITY.md</code></a></li>
@@ -198,42 +199,26 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 
 ### Build from source
 
-Package filenames show the FreeTube version first and the SkipTabs revision second, for example `FreeTube-0.26.1-SkipTabs-18-amd64.deb`.
+**Just want to use SkipTabs?** [Download a ready-to-use release](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest). No developer tools required.
 
-<details>
-<summary><strong>Build on Linux or Windows, or use GitHub Actions in your fork</strong></summary>
+| I want to… | Where to start | Output |
+| --- | --- | --- |
+| Build on Windows x64 | [Windows setup](BUILD.md#windows) | Portable ZIP |
+| Build on Linux x64 | [Linux setup](BUILD.md#linux) | AppImage and DEB |
+| Build both from any computer | [GitHub Actions](BUILD.md#github-actions) | All three packages |
 
-Use Git, Node.js 24.23.0 and pnpm 11.29.1 on an x64 machine to match [the build workflow](.github/workflows/silenceskip.yml).
+Already have Git, Node.js 24.23.0 and pnpm 11.29.1 installed? Run these commands in PowerShell or a Linux terminal.
 
 ```sh
 git clone https://github.com/kahved/FreeTube-SilenceSkip-Tabs.git
 cd FreeTube-SilenceSkip-Tabs
-```
-
-Stay on `main` for the latest changes. To build a specific release, run `git switch --detach v0.26.1-skip.16` (replace the tag as needed) before installing dependencies.
-
-```sh
 pnpm install --frozen-lockfile
-pnpm exec eslint "tests/**/*.mjs"
-node --test "tests/**/*.test.mjs"
-pnpm run build:silenceskip
+pnpm run build:skiptabs
 ```
 
-On older tags such as `v0.26.1-skip.15`, replace the last command with these two steps.
+The last command builds for **your operating system** and saves the packages in `build/`. It does not install or publish them.
 
-```sh
-pnpm run pack
-node _scripts/build-silenceskip.mjs
-```
-
-| Build host | Files in `build/` |
-| --- | --- |
-| Windows x64 | Portable ZIP |
-| Linux x86_64 | AppImage and Debian package |
-
-**Build both platforms in your fork** — Enable Actions, open **Actions → SilenceSkip verification → Run workflow**, select `main` and leave **Publish** unchecked. Download the two `packages-*` artifacts from the completed run. Publishing and release attestations are restricted to the maintainer’s repository.
-
-</details>
+[Step-by-step guide, tests and troubleshooting](BUILD.md) · [Verify release downloads](SECURITY.md#verify-a-candidate)
 
 ---
 

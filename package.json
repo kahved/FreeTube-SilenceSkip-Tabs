@@ -21,8 +21,16 @@
   "bugs": {
     "url": "https://github.com/kahved/FreeTube-SilenceSkip-Tabs/issues"
   },
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": "24.23.0"
+  },
   "scripts": {
-    "build:silenceskip": "pnpm run pack && node _scripts/build-silenceskip.mjs",
+    "lint:tests": "eslint \"tests/**/*.mjs\"",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "build:verified": "pnpm run lint:tests && pnpm test && pnpm run build:skiptabs",
+    "build:silenceskip": "pnpm run build:skiptabs",
+    "build:skiptabs": "pnpm run pack && node _scripts/build-silenceskip.mjs",
     "build": "pnpm run pack && pnpm run build-release:x64",
     "build:arm64": "pnpm run pack && pnpm run build-release:arm64",
     "build:x64-arm64": "pnpm run pack && pnpm run build-release:x64-arm64",
