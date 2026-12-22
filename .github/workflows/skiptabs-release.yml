@@ -1,0 +1,96 @@
+name: Release SkipTabs
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Enter the unpublished package.json version to publish
+        required: true
+        type: string
+      notes:
+        description: Changes in this release
+        required: true
+        type: string
+concurrency: skiptabs-release
+permissions: {}
+jobs:
+  packages:
+    if: github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/silenceskip.yml
+    with:
+      release: true
+      linux: deb AppImage rpm pacman
+      windows: portable zip 7z
+  publish:
+    needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: packages
+      - name: Verify exact files and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd packages
+          version="$VERSION"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-skip\.[0-9]+$ ]]
+          sha256sum -c SHA256SUMS
+          tag="v$version"
+          base="FreeTube-${version/-skip./-SkipTabs-}"
+          files=("$base-amd64.deb" "$base-x86_64.AppImage" "$base-x86_64.rpm" "$base-x86_64.pkg.tar.xz" "$base-Portable-x64.exe" "$base-Portable-x64.zip" "$base-Portable-x64.7z" SHA256SUMS)
+          for file in "${files[@]}"; do
+            gh attestation verify "$file" --repo "$GH_REPO" --source-digest "$GITHUB_SHA" \
+              --source-ref refs/heads/main --signer-workflow "$GH_REPO/.github/workflows/silenceskip.yml"
+          done
+          url="$GITHUB_SERVER_URL/$GH_REPO"
+          cat > notes.md <<EOF
+          $NOTES
+
+          ### Downloads
+          - Windows x64: launch the portable EXE or extract the entire ZIP or 7z archive.
+          - Linux x64: choose DEB, RPM, experimental Pacman or AppImage.
+
+          ### Verification
+          Both Windows and Linux builds must pass test linting and the automated test suite before packaging. GitHub Actions verifies the build provenance of each package and **SHA256SUMS** before publication.
+
+          [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
+          EOF
+          {
+            echo
+            echo '### SHA-256'
+            echo '| File | SHA-256 |'
+            echo '| --- | --- |'
+            while read -r hash file; do
+              file="${file#\*}"
+              printf '| `%s` | `%s` |\n' "$file" "$hash"
+            done < SHA256SUMS
+          } >> notes.md
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube ${version%-skip.*} - SkipTabs ${version##*.}" --notes-file notes.md --draft
+          gh release edit "$tag" --draft=false
+          gh release view "$tag" --json assets,isDraft,body,url > published.json
+          python3 - "${files[@]}" <<'PY'
+          import json, sys
+          from pathlib import Path
+          release = json.loads(Path("published.json").read_text())
+          assert not release["isDraft"]
+          assert sorted(a["name"] for a in release["assets"]) == sorted(sys.argv[1:])
+          assert release["body"].strip() == Path("notes.md").read_text().strip()
+          for asset in release["assets"]:
+              print(asset["name"], asset["size"])
+          print(release["url"])
+          PY

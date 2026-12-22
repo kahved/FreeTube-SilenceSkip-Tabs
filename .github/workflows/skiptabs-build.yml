@@ -1,0 +1,45 @@
+name: Build SkipTabs
+on:
+  workflow_dispatch:
+    inputs:
+      deb:
+        description: deb
+        type: boolean
+        default: true
+      AppImage:
+        description: AppImage
+        type: boolean
+        default: false
+      rpm:
+        description: rpm
+        type: boolean
+        default: false
+      pacman:
+        description: pacman
+        type: boolean
+        default: false
+      portable:
+        description: Portable EXE
+        type: boolean
+        default: false
+      zip:
+        description: Windows ZIP
+        type: boolean
+        default: false
+      seven:
+        description: Windows 7z
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  packages:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/silenceskip.yml
+    with:
+      linux: "${{ inputs.deb && 'deb' || '' }} ${{ inputs.AppImage && 'AppImage' || '' }} ${{ inputs.rpm && 'rpm' || '' }} ${{ inputs.pacman && 'pacman' || '' }}"
+      windows: "${{ inputs.portable && 'portable' || '' }} ${{ inputs.zip && 'zip' || '' }} ${{ inputs.seven && '7z' || '' }}"
