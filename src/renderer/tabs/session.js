@@ -1,10 +1,11 @@
 // Keep the navigation model independent of Vue and of live media resources.
 export const limit = 100
-export const idleMs = 15 * 60 * 1000
+export const idleMs = 2 * 60 * 60 * 1000
+const idlePageLimit = 15
 
 // Map keys are ordered by when each tab moved into the background.
 export function evictionCandidates(background, protectedTab) {
-  return Array.from(background).filter(tab => !protectedTab(tab)).slice(0, -6)
+  return Array.from(background).filter(tab => !protectedTab(tab)).slice(0, -idlePageLimit)
 }
 
 export function entry(path, title = '') {
@@ -69,4 +70,3 @@ export function videoLabel(path, title, fallback) {
   const text = title?.replaceAll(/\s+/g, ' ').trim()
   return text && text !== id && !/^https?:\/\//i.test(text) ? text : fallback
 }
-

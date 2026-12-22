@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { playerControls } from '../src/renderer/components/FtShakaVideoPlayer/playerControls.js'
-import { current, evictionCandidates, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
+import { current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
 
 test('two tabs at the same URL have independent navigation and scroll positions', () => {
   const one = makeTab('/watch/1')
@@ -101,10 +101,10 @@ test('rebuilding controls in one tab survives closing another player', () => {
   assert.ok(render(first) instanceof EmptyElement)
 })
 
-test('keep playback and the six most recent idle pages when 100 tabs are open', () => {
+test('keep playback and the 15 most recent idle pages when 100 tabs are open', () => {
+  assert.equal(idleMs, 7200000)
   const background = Array.from({ length: 99 }, (_, i) => i)
   const candidates = evictionCandidates(background.values(), id => id === 0 || id === 2)
-  assert.deepEqual(candidates, background.slice(1, -6).filter(id => id !== 2))
-  assert.deepEqual(evictionCandidates(background.slice(-6), () => false), [])
+  assert.deepEqual(candidates, background.slice(1, -15).filter(id => id !== 2))
+  assert.deepEqual(evictionCandidates(background.slice(-15), () => false), [])
 })
-

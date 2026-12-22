@@ -26,7 +26,7 @@ On macOS, use Command for the letter shortcuts.
 <details>
 <summary>Memory, session restore and privacy</summary>
 
-Open up to 100 tabs. Background tabs load on first selection. The six most recently used inactive pages stay ready for up to 15 minutes. Older pages reload when selected, with their navigation history and saved video position. Playing videos and picture-in-picture stay loaded.
+Open up to 100 tabs. Background tabs load on first selection. The 15 most recently used inactive pages stay ready for up to two hours. Older pages reload when selected, with their navigation history and saved video position. Playing videos and picture-in-picture stay loaded.
 
 When watch and search history are both enabled, the app saves open page addresses, scroll offsets and playback positions locally for the next launch. Disabling either history clears the saved tab session.
 
@@ -352,4 +352,3 @@ will. Specifically you can redistribute and/or modify it under the terms of the
 [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html) as
 published by the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
-
