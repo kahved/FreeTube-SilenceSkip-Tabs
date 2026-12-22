@@ -1,11 +1,11 @@
-name: Validate DEB only
+name: Validate all package formats
 on:
   push:
     branches: [main]
 permissions: {}
 jobs:
   packages:
-    if: github.event.before == '3120b754ac03b4857a2e11095235004761a14c11' && github.ref == 'refs/heads/main'
+    if: github.event.before == 'c479c1ea9a88d9f4ba58e81a31de717c28ce08c6' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       actions: read
@@ -13,5 +13,5 @@ jobs:
       attestations: write
     uses: ./.github/workflows/silenceskip.yml
     with:
-      linux: "deb   "
-      windows: "  "
+      linux: deb AppImage rpm pacman
+      windows: portable zip 7z

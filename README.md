@@ -3,7 +3,7 @@
 > [!NOTE]
 > **AI-assisted development** — [kahved](https://github.com/kahved) maintains this fork. OpenAI’s ChatGPT and Codex generated and revised substantial parts of the SilenceSkip and Tabs code, tests, and build workflows. This disclosure covers the changes made in this fork.
 
-[Download](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest) · [All code changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main) · [Build from source](#build-from-source) · [Builds](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/actions/workflows/silenceskip.yml) · [Verify downloads](SECURITY.md#verify-a-candidate)
+[Download](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest) · [All code changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main) · [Build from source](#build-from-source) · [Builds](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/actions/workflows/skiptabs-build.yml) · [Verify downloads](SECURITY.md#verify-a-candidate)
 
 Browse in **[Tabs](#tabs-experimental)** while a video plays, and use **[SilenceSkip](#silenceskip)** to speed through quiet pauses automatically.
 
@@ -52,7 +52,7 @@ With watch history enabled, SkipTabs stores time saved for up to 99,000 videos l
 ### Tabs and SilenceSkip file map
 
 <details>
-<summary><strong>📂 Click to show or hide all 61 files · [A] 36 added · [M] 25 modified</strong></summary>
+<summary><strong>📂 Click to show or hide all 64 files · [A] 39 added · [M] 25 modified</strong></summary>
 
 Compared with [FreeTube at `3aa69f1`](https://github.com/FreeTubeApp/FreeTube/tree/3aa69f164441bb432d7410b0e27b81e2119bb0ac). Unchanged files are omitted.
 
@@ -64,7 +64,10 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 .
 ├── .github/
 │   └── workflows/
+│       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/ci.yml">ci.yml</a>
 │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/silenceskip.yml">silenceskip.yml</a>
+│       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/skiptabs-build.yml">skiptabs-build.yml</a>
+│       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/skiptabs-release.yml">skiptabs-release.yml</a>
 │       └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/upstream-check.yml">upstream-check.yml</a>
 ├── _scripts/
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/build-silenceskip.mjs">build-silenceskip.mjs</a>
@@ -159,7 +162,9 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 | --- | --- | --- |
 | Build on Windows x64 | [Build locally](BUILD.md#build-locally) | Portable ZIP |
 | Build on Linux x64 | [Build locally](BUILD.md#build-locally) | AppImage and DEB |
-| Build both from any computer | [GitHub Actions](BUILD.md#github-actions) | All three packages |
+| Choose packages from any computer | [GitHub Actions](BUILD.md#github-actions) | DEB, AppImage, RPM, Pacman, portable EXE, ZIP or 7z |
+
+Pushes to `main` run [CI](.github/workflows/ci.yml) without packaging. Use **Build SkipTabs** for individual test packages. **Release SkipTabs** is a separate maintainer action.
 
 Already have Git, Node.js 24.23.0 and pnpm 11.29.1 installed? Run these commands in PowerShell or a Linux terminal.
 

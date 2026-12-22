@@ -54,12 +54,28 @@ Use this route to build both platforms without installing development tools.
 
 1. Sign in to GitHub. Open [the SkipTabs repository](https://github.com/kahved/FreeTube-SilenceSkip-Tabs) and choose **Fork**. If you already have a FreeTube fork, check that its main branch contains the SkipTabs code.
 2. Open **Actions** in your own repository. Enable workflows if prompted.
-3. Select **SilenceSkip verification**. Click **Run workflow**, choose **main**, leave **Publish** unchecked and start the run.
-4. Open the new run. Wait for both build jobs to succeed. The provenance and publication jobs are restricted to the maintainer’s repository and are skipped in other forks.
-5. In the run summary, scroll to **Artifacts**. Download **packages-windows-2022** or **packages-ubuntu-24.04**, or both.
-6. Extract the downloaded artifact ZIP first. On Windows, extract the inner Portable ZIP too. On Linux, choose the AppImage or DEB.
+3. Select **Build SkipTabs** and click **Run workflow** on **main**. DEB is selected by default. Clear it if you only want another format.
+4. Check one or more packages and start the run. Only selected platforms build. Each platform compiles once.
+5. Open the completed run and download the artifact for your format within three days. Extract the outer GitHub ZIP to find the package and its SHA-256 file.
 
-This produces personal builds. For maintainer-signed build provenance, use [published downloads](SECURITY.md#verify-a-candidate).
+| Selection | What to do after extraction |
+| --- | --- |
+| DEB | Install on Debian or Ubuntu. |
+| AppImage | Make executable before launching. |
+| RPM | Install with your RPM package manager. |
+| Pacman (experimental) | Test the local package in an Arch environment. |
+| Portable EXE | Launch the executable without installation. |
+| Windows ZIP or 7z | Extract the entire inner archive and run `FreeTube SilenceSkip.exe`. |
+
+For local builds the default outputs remain unchanged. To select formats, set `SKIPTABS_TARGETS` for the command. On Linux use e.g. `SKIPTABS_TARGETS="deb AppImage" pnpm run build:skiptabs`. Additional Linux targets are `rpm` (requires rpmbuild) and `pacman` (requires bsdtar from libarchive-tools). In Windows Command Prompt run `set "SKIPTABS_TARGETS=portable zip 7z"` before building. Clear it with `set "SKIPTABS_TARGETS="` afterwards.
+
+## CI and releases
+
+**SkipTabs CI** checks test lint, runs tests and compiles the application on Linux after code pushes to main. It uploads no packages.
+
+**Release SkipTabs** is restricted to the maintainer repository on main. First commit a new version in package.json. Enter that version without the leading v and supply release notes. The workflow builds all seven packages, verifies provenance and publishes the release. Its temporary artifacts last seven days. The published assets remain available separately.
+
+Both manual workflows use [the shared build](.github/workflows/silenceskip.yml). Other forks can build personal copies. Only the maintainer repository generates the combined SHA256SUMS and attestations.
 
 ## Checks
 

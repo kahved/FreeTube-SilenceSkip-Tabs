@@ -9,7 +9,7 @@ The [player baseline](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/commit
 - [Live monitoring](src/renderer/helpers/silence/monitor.js) reads the video element's playback track via captureStream. It does not request the microphone. Stopping disconnects the analyser, stops captured tracks and closes the audio context.
 - The [player](src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue) can keep up to 8 MiB of compressed DASH audio (96 segments at most, each up to 2 MiB) in memory even with skipping off. New profiles start with silence skipping enabled. Local analysis runs when skipping is enabled or the panel is open. Closing it with skipping disabled stops the controller. Recent segments and measurements can remain in memory until the player is destroyed.
 - The [decoder worker](src/renderer/helpers/silence/worker.js) returns timestamps and power measurements. The silence helpers contain no audio upload or audio file export. No extra Legacy stream is requested for preview. Preferences persist in the SilenceSkip profile.
-- Time saved is estimated locally. Only a cumulative millisecond count is stored in local storage. Automatic threshold uses a rolling sample of audio levels in memory.
+- Time saved is estimated locally. IndexedDB holds the lifetime counter and, with history enabled, up to 99,000 video IDs with savings and timestamps. Clearing FreeTube history clears corresponding records unless unlinked in the gear menu. The lifetime counter is preserved. Automatic threshold uses a rolling sample of audio levels in memory.
 - FreeTube still contacts video providers and any configured services. Optional update checks default to off. When enabled they query GitHub for the latest non-prerelease release of this fork. Downloads require user action.
 - The fork uses a separate application name and leaves the standard freetube:// handler alone. Different SilenceSkip versions may share settings. Platform integration and coexistence must still be tested on each OS.
 
@@ -17,15 +17,15 @@ The [player baseline](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/commit
 
 The command below applies to builds after the repository rename. For earlier builds, check the original workflow identity (`kahved/FreeTube-SilenceSkip`) in the signed provenance. A rename does not re-sign existing packages.
 
-Use only packages from a successful **SilenceSkip verification** run on the main branch. Match the run's commit to the release tag. Download SHA256SUMS and your package from the same release. Verify the downloaded ZIP before extracting it. Run the commands from the download directory.
+Use only packages from a successful **Release SkipTabs** or **Build SkipTabs** run on the main branch. Match the run's commit to the release tag. Download SHA256SUMS and your package from the same release. Verify the release archive before extracting it. For Actions downloads, extract the outer artifact ZIP first. Use the enclosed package and the combined SHA256SUMS from packages-checksums in the same run. Run the commands from the download directory.
 
 ```sh
 sha256sum --ignore-missing -c SHA256SUMS
 # Set COMMIT to the full source SHA shown in the chosen build summary.
-gh attestation verify ./FreeTube-0.26.1-SkipTabs-19-x86_64.AppImage --source-digest "${COMMIT:?Set COMMIT first}" --source-ref refs/heads/main --repo kahved/FreeTube-SilenceSkip-Tabs --signer-workflow kahved/FreeTube-SilenceSkip-Tabs/.github/workflows/silenceskip.yml
+gh attestation verify ./FreeTube-0.26.1-SkipTabs-20-x86_64.AppImage --source-digest "${COMMIT:?Set COMMIT first}" --source-ref refs/heads/main --repo kahved/FreeTube-SilenceSkip-Tabs --signer-workflow kahved/FreeTube-SilenceSkip-Tabs/.github/workflows/silenceskip.yml
 ```
 
-On Windows use `Get-FileHash -Algorithm SHA256` with the executable path and compare against the matching line in SHA256SUMS. Use the same gh command with the executable path. A matching checksum alone does not authenticate a publisher. GitHub provenance binds files to a workflow. It does not certify safety or replace Windows code signing. Local builds do not carry the workflow attestation.
+On Windows use `Get-FileHash -Algorithm SHA256` with the downloaded package path and compare against the matching line in SHA256SUMS. Use the same gh command with the downloaded package path. A matching checksum alone does not authenticate a publisher. GitHub provenance binds files to a workflow. It does not certify safety or replace Windows code signing. Local builds do not carry the workflow attestation.
 
 ## Reporting
 

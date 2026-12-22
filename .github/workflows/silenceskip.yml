@@ -55,9 +55,9 @@ jobs:
         run: pnpm run lint:tests
       - name: Run all tests
         run: pnpm test
-      - name: Install RPM tooling
-        if: contains(env.SKIPTABS_TARGETS, 'rpm')
-        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Install Linux packaging tools
+        if: contains(env.SKIPTABS_TARGETS, 'rpm') || contains(env.SKIPTABS_TARGETS, 'pacman')
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
       - run: pnpm run build:skiptabs
         env:
           BUILD_NUMBER: ${{ runner.os == 'Linux' && format('{0}.{1}', github.run_number, github.run_attempt) || '' }}
