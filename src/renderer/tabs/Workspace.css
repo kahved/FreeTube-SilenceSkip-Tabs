@@ -41,6 +41,7 @@
 }
 
 .tabRail {
+  flex-basis: max-content;
   display: flex;
   min-inline-size: 0;
   overflow-inline: auto;
@@ -50,8 +51,8 @@
 .tabItem {
   position: relative;
   display: flex;
-  flex: 0 0 clamp(210px, 22vw, 250px);
-  min-inline-size: 0;
+  flex: 0 1 clamp(210px, 22vw, 250px);
+  min-inline-size: 160px;
   block-size: 54px;
   box-sizing: border-box;
   border-inline-end: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
@@ -93,6 +94,24 @@
   flex: none;
   color: #ffb52e;
   filter: drop-shadow(0 0 1px #543500);
+}
+
+.tabDock .tabScroll {
+  flex: none;
+  inline-size: 48px;
+  block-size: 100%;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, currentcolor 9%, transparent);
+}
+
+.tabScroll:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tabDock .tabScroll:enabled:hover {
+  background: color-mix(in srgb, currentcolor 18%, transparent);
 }
 
 .tabDock .addTab {

@@ -3,8 +3,19 @@
     class="tabDock"
     @keydown.esc="menu = null"
   >
+    <button
+      v-if="overflow"
+      class="tabScroll"
+      :disabled="!before"
+      :title="'‹ ' + before"
+      @click="scrollTabs(-1)"
+    >
+      {{ '‹ ' + before }}
+    </button>
     <div
+      ref="rail"
       class="tabRail"
+      @scroll.passive="measure"
       @wheel="wheel"
     >
       <div
@@ -19,7 +30,8 @@
         @drop.prevent="run('move', tab, { id: drag })"
         @dragend="drag = hover = ''"
         @contextmenu.stop.prevent="showMenu($event, tab)"
-        @auxclick.middle.prevent="run('close', tab)"
+        @mousedown.middle.prevent
+        @auxclick.middle.stop.prevent="run('close', tab)"
       >
         <button
           class="tabName"
@@ -53,6 +65,15 @@
         </button>
       </div>
     </div>
+    <button
+      v-if="overflow"
+      class="tabScroll"
+      :disabled="!after"
+      :title="'› ' + after"
+      @click="scrollTabs(1)"
+    >
+      {{ '› ' + after }}
+    </button>
     <button
       class="addTab"
       :title="t('Tabs.New') + ' (Ctrl+T)'"
@@ -98,7 +119,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatSaved } from '../helpers/silence/metrics.js'
 import TabPane from './TabPane.vue'
@@ -135,10 +156,55 @@ function progress(tab, media) {
   }
 }
 
+const rail = ref(null)
+const overflow = ref(false)
+const before = ref(0)
+const after = ref(0)
+let observer
+
+function measure() {
+  const strip = rail.value
+  if (!strip?.clientWidth) return
+  // Include the space occupied by both controls so they disappear as soon as tabs fit.
+  const controls = strip.parentElement.querySelectorAll('.tabScroll')
+  const gap = parseFloat(getComputedStyle(strip.parentElement).columnGap)
+  const available = strip.clientWidth + controls.length * ((controls[0]?.offsetWidth ?? 0) + gap)
+  overflow.value = strip.scrollWidth > available
+  if (!overflow.value) return
+
+  const bounds = strip.getBoundingClientRect()
+  let left = 0
+  let right = 0
+  for (const item of strip.children) {
+    const box = item.getBoundingClientRect()
+    if (box.left < bounds.left - 1) left++
+    if (box.right > bounds.right + 1) right++
+  }
+  const rtl = getComputedStyle(strip).direction === 'rtl'
+  before.value = rtl ? right : left
+  after.value = rtl ? left : right
+}
+
+function scrollTabs(direction) {
+  const strip = rail.value
+  const sign = getComputedStyle(strip).direction === 'rtl' ? -1 : 1
+  strip.scrollLeft += sign * direction * Math.max(1, strip.clientWidth * 0.8)
+}
+
+watch(overflow, visible => {
+  if (visible) rail.value.querySelector('.chosen')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}, { flush: 'post' })
+watch(() => tabs.map(tab => tab.id), measure, { flush: 'post' })
+onMounted(() => {
+  observer = new ResizeObserver(measure)
+  observer.observe(rail.value)
+})
+onBeforeUnmount(() => observer.disconnect())
+
 function wheel(event) {
   if (event.currentTarget.scrollWidth > event.currentTarget.clientWidth && event.deltaY) {
     event.preventDefault()
-    event.currentTarget.scrollLeft += event.deltaY
+    event.currentTarget.scrollLeft += getComputedStyle(event.currentTarget).direction === 'rtl' ? -event.deltaY : event.deltaY
   }
 }
 
