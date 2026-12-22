@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish verified v0.26.1-skip.19 packages
+        description: Publish verified v0.26.1-skip.20 packages
         type: boolean
         default: false
 
@@ -135,7 +135,9 @@ jobs:
     needs: provenance
     if: >-
       github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_dispatch' && inputs.publish
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+       (github.event_name == 'push' && github.event.before == 'a36c26f01a3506541752568ac862dc80ac140f98' &&
+        github.event.head_commit.message == 'Release SkipTabs 20 with local video savings and tab progress'))
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -154,7 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           cd packages
-          version=0.26.1-skip.19
+          version=0.26.1-skip.20
           tag="v$version"
           base="FreeTube-${version/-skip./-SkipTabs-}"
           files=("$base-amd64.deb" "$base-x86_64.AppImage" "$base-Portable-x64.zip" SHA256SUMS)
@@ -164,18 +166,15 @@ jobs:
           done
           url="$GITHUB_SERVER_URL/$GH_REPO"
           cat > notes.md <<EOF
-          **Player controls now belong to the video tab that created them.**
-
-          ### Tabs
-          - Closing one video tab no longer clears the shared button registrations used by other players. This addresses a case where the right side of the toolbar could disappear after resizing or switching tabs.
-          - Tab actions now use FreeTube's translation system.
+          **Saved time now follows each video across sessions.**
 
           ### SilenceSkip
-          - The smaller on/off switch stays at the bottom of the panel as you scroll. Turning it off dims and disables the settings above it.
-          - Jump ahead and mute during speed-up remain side by side. Playback speed and seeking logic are unchanged.
+          - The panel puts savings first. The fixed footer has a larger switch and a gear for history controls. Auto threshold keeps the current threshold visible.
+          - With watch history enabled, up to 99,000 video IDs, saved times and last-played timestamps stay on this device. Older records expire first.
+          - Deleting FreeTube history clears matching savings by default. Unlink this in the gear menu or clear per-video records separately. Your lifetime total carries over from SkipTabs 19.
 
-          ### Languages
-          German, French, Spanish, Brazilian Portuguese, Russian and Italian join English and Turkish for Tabs and SilenceSkip.
+          ### Tabs
+          - The active tab has a stronger highlight. Video tabs show elapsed time, duration, playback progress and a waveform while playing.
 
           ### Downloads
           Choose one file under **Assets**. This independent fork installs separately from FreeTube.
@@ -187,7 +186,7 @@ jobs:
           ### Verification
           Both Windows and Linux builds must pass test linting and the automated test suite before packaging. GitHub Actions verifies the build provenance of each package and **SHA256SUMS** before publication.
 
-          [Changes since skip.18]($url/compare/v0.26.1-skip.18...$tag) · [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
+          [Changes since skip.19]($url/compare/v0.26.1-skip.19...$tag) · [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
           EOF
           {
             echo
@@ -199,7 +198,7 @@ jobs:
               printf '| `%s` | `%s` |\n' "$file" "$hash"
             done < SHA256SUMS
           } >> notes.md
-          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube 0.26.1 - SkipTabs 19" --notes-file notes.md --draft
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube 0.26.1 - SkipTabs 20" --notes-file notes.md --draft
           gh release edit "$tag" --draft=false
           gh release view "$tag" --json assets,isDraft,body,url > published.json
           python3 - "${files[@]}" <<'PY'
@@ -213,3 +212,18 @@ jobs:
               print(asset["name"], asset["size"])
           print(release["url"])
           PY
+
+      - name: Retire published SkipTabs releases before 17, keeping source tags
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.draft == false) | .tag_name' > tags.txt
+          while read -r tag; do
+            if [[ "$tag" =~ ^v0\.26\.1-skip\.([1-9]|1[0-6])$ ]]; then
+              echo "Removing release $tag"
+              gh release delete "$tag" --yes
+            fi
+          done < tags.txt

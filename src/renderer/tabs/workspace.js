@@ -193,6 +193,7 @@ export function useWorkspace(t) {
     const failure = await tab.router.replace(blank)
     if (failure) throw new Error('Could not leave the current tab', { cause: failure })
     tab.router.options.history.destroy()
+    tab.progress = null
     tab.playing = false
     tab.router = null
     await nextTick()

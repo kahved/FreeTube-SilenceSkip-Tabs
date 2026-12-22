@@ -48,10 +48,11 @@
 }
 
 .tabItem {
+  position: relative;
   display: flex;
   flex: 0 0 200px;
   min-inline-size: 0;
-  block-size: 49.5px;
+  block-size: 54px;
   box-sizing: border-box;
   border-inline-end: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
   background: color-mix(in srgb, var(--card-bg-color) 48%, transparent);
@@ -103,9 +104,23 @@
   background: color-mix(in srgb, currentcolor 7%, transparent);
 }
 
+.time {
+  display: block;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  margin-block-start: 3px;
+}
+.wave { color: light-dark(#945000, #ffbe56); font-size: 11px; }
+.elapsed {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--primary-color);
+}
 .chosen {
-  background: var(--card-bg-color);
-  box-shadow: inset 0 -2px var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 14%, var(--card-bg-color));
+  box-shadow: inset 0 2px var(--primary-color);
   font-weight: 600;
 }
 

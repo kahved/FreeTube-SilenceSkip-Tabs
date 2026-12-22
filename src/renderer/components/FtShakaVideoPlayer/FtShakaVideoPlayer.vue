@@ -143,7 +143,7 @@ import { FontAwesomeIcon, FontAwesomeLayers } from '@fortawesome/vue-fontawesome
 import shaka from 'shaka-player'
 import { playerControls } from './playerControls.js'
 import { createTrackReader } from '../../helpers/silence/track.js'
-import { createSavings } from '../../helpers/silence/metrics.js'
+import { trackSavings } from '../../helpers/silence/savings.js'
 import { cacheAudio } from '../../helpers/silence/buffer.js'
 import { createTimeline } from '../../helpers/silence/timeline.js'
 import { isSilenceMuted } from '../../helpers/silence/monitor.js'
@@ -1181,6 +1181,7 @@ watch(locale, setLocale)
 // #region video event handlers
 
 function handlePlay() {
+  savings.touch()
   if (!silenceSkip) configureSilenceSkip()
   if (process.env.IS_ELECTRON) {
     window.ftElectron.startPowerSaveBlocker()
@@ -1192,7 +1193,6 @@ function handlePlay() {
 }
 
 function handlePause() {
-  savings.flush()
   if (!tabActive.value) configureSilenceSkip()
   if (anotherPlayerRunning()) return
   stopPowerSaveBlocker()
@@ -2733,8 +2733,7 @@ const silencePreview = ref(false)
 const silenceTimeline = createTimeline()
 const automaticThreshold = ref(null)
 const tabActive = inject('tabActive', ref(true))
-const savings = createSavings(localStorage)
-window.addEventListener('pagehide', savings.flush)
+const savings = trackSavings(props.videoId, () => store.getters.getRememberHistory)
 // Keep a bounded copy of recently buffered audio for opening the graph
 // mid-video. No decoding runs while both the menu and skipping are off.
 const recentAudio = []
@@ -3311,8 +3310,7 @@ watch(
 
 onBeforeUnmount(() => {
   silenceSkip?.stop()
-  window.removeEventListener('pagehide', savings.flush)
-  savings.flush()
+  savings.close()
   silenceSkip = null
   hasLoaded.value = false
   if (tabActive.value) document.body.classList.remove('playerFullWindow')

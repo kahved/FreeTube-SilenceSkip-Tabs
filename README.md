@@ -36,7 +36,7 @@ When watch and search history are both enabled, the app saves open page addresse
 
 ![Example video in Shaka Player with the SilenceSkip toolbar button, audio graph, threshold, minimum duration, speed and jump controls](docs/silence-player.png)
 
-**Skip silence** is on by default for new profiles. Open the **waveform button** in the player toolbar. The on/off switch stays at the bottom as you scroll. **Mute during speed-up** is optional and starts off. The panel shows estimated time saved for this playback and across sessions. Turn on **Auto threshold** to adapt to the audio, or leave it off for manual control.
+**Skip silence** is on by default for new profiles. Open the **waveform button** in the player toolbar. The on/off switch stays at the bottom as you scroll. **Mute during speed-up** is optional and starts off. The panel shows estimated time saved for the current video and across all sessions. Turn on **Auto threshold** to adapt to the audio, or leave it off for manual control.
 
 Tabs and SilenceSkip include English, Turkish, German, French, Spanish, Brazilian Portuguese, Russian and Italian translations.
 
@@ -46,6 +46,8 @@ Tabs and SilenceSkip include English, Turkish, German, French, Spanish, Brazilia
 - [Player menu](src/renderer/components/FtShakaVideoPlayer/SilenceMenu.vue) — adds a level graph and controls for the threshold, minimum pause and speed.
 - [Audio analysis](src/renderer/helpers/silence/) — detects quiet passages locally and can jump over pre-analyzed silence.
 - [Packaging](_scripts/build-silenceskip.mjs) — builds a separate app for Linux and Windows.
+
+With watch history enabled, SkipTabs stores time saved for up to 99,000 videos locally in IndexedDB. The oldest last-played records expire first. Use the gear beside **Skip silence** to clear these records or unlink them from FreeTube history deletion. The lifetime counter survives both operations. Earlier versions only saved the lifetime counter.
 
 ### Tabs and SilenceSkip file map
 
@@ -127,6 +129,7 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/controller.js"><code>controller.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/detector.js"><code>detector.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/metrics.js"><code>metrics.js</code></a></li>
+<li>🔵 <a href="src/renderer/helpers/silence/savings.js"><code>savings.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/monitor.js"><code>monitor.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/releases.js"><code>releases.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/timeline.js"><code>timeline.js</code></a></li>

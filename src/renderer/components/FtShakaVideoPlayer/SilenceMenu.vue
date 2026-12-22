@@ -33,25 +33,35 @@
     class="silenceMenu"
     :aria-label="title"
     @keydown.stop="handleKey"
+    @pointerdown.stop
     @click.stop
     @dblclick.stop
     @wheel.stop
   >
-    <div class="silenceScroll">
+    <div class="silenceScroll" @mousedown="!historyOpen && !store.getters.getSkipSilence && $event.preventDefault()">
+      <div v-if="historyOpen">
+        <button type="button" class="gear" @click="historyOpen = false">← {{ labels[0] }}</button>
+        <button type="button" class="switchRow" role="switch" :aria-checked="sync" @click="toggleSync">{{ labels[1] }}</button>
+        <div class="savings">{{ labels[2] }} <b>{{ count }}</b></div>
+        <div class="savings">{{ t('Settings.Player Settings.Saved Total') }} <b>{{ formatSaved(saved.total) }}</b></div>
+        <button type="button" class="gear" @click="clear">{{ labels[3] }}</button>
+        <p v-if="failed" role="alert">{{ labels[4] }}</p>
+      </div>
       <fieldset
+        v-else
         class="silenceControls"
         :disabled="!store.getters.getSkipSilence"
         :aria-label="title"
       >
+        <div class="savings">
+          <span>{{ t('Settings.Player Settings.Saved Video') }} <b>{{ formatSaved(saved.video) }}</b></span>
+          <span>{{ t('Settings.Player Settings.Saved Total') }} <b>{{ formatSaved(saved.total) }}</b></span>
+        </div>
         <SilenceGraph
           :read-timeline="readPanel"
           :threshold="threshold"
           :duration="values.Duration"
         />
-        <div class="savings">
-          <span>{{ t('Settings.Player Settings.Saved Video') }} <b>{{ formatSaved(saved.video) }}</b></span>
-          <span>{{ t('Settings.Player Settings.Saved Total') }} <b>{{ formatSaved(saved.total) }}</b></span>
-        </div>
         <button
           class="switchRow"
           type="button"
@@ -63,17 +73,17 @@
         </button>
         <label
           v-for="field in fields"
-          v-show="field.key !== 'Threshold' || !auto"
           :key="field.key"
           class="setting"
         >
           <span>
             {{ field.label }}
-            <output>{{ values[field.key] }}{{ field.unit }}</output>
+            <output>{{ field.key === 'Threshold' ? threshold : values[field.key] }}{{ field.unit }}</output>
           </span>
           <input
             v-model.number="values[field.key]"
             type="range"
+            :disabled="auto && field.key === 'Threshold'"
             :min="field.min"
             :max="field.max"
             :step="field.step"
@@ -104,6 +114,8 @@
         </div>
       </fieldset>
     </div>
+    <div class="footer">
+      <button type="button" class="gear" :aria-label="labels[0]" :aria-expanded="historyOpen" @click="history">⚙</button>
     <button
       ref="enable"
       class="switchRow mainToggle"
@@ -114,6 +126,7 @@
     >
       {{ title }}
     </button>
+    </div>
   </section>
 </template>
 
@@ -121,6 +134,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatSaved } from '../../helpers/silence/metrics.js'
+import { clearSavings, countSavings, linked } from '../../helpers/silence/savings.js'
 import SilenceGraph from './SilenceGraph.vue'
 import store from '../../store/index'
 
@@ -131,7 +145,40 @@ const props = defineProps({
   readTimeline: { type: Function, required: true }
 })
 const emit = defineEmits(['visibility'])
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const messages = {
+  en: ['Savings history', 'Delete with FreeTube history', 'Videos', 'Clear per-video savings', 'Storage unavailable'],
+  tr: ['Geçmiş yönetimi', 'FreeTube geçmişiyle birlikte sil', 'Kayıtlı video', 'Video tasarruf geçmişini temizle', 'Depolamaya erişilemiyor'],
+  de: ['Verlauf', 'Mit FreeTube-Verlauf löschen', 'Videos', 'Ersparnis pro Video löschen', 'Speicher nicht verfügbar'],
+  fr: ['Historique', 'Supprimer avec l’historique FreeTube', 'Vidéos', 'Effacer les gains par vidéo', 'Stockage indisponible'],
+  es: ['Historial', 'Borrar con el historial de FreeTube', 'Vídeos', 'Borrar ahorro por vídeo', 'Almacenamiento no disponible'],
+  pt: ['Histórico', 'Excluir com o histórico do FreeTube', 'Vídeos', 'Limpar economia por vídeo', 'Armazenamento indisponível'],
+  it: ['Cronologia', 'Elimina con la cronologia FreeTube', 'Video', 'Cancella risparmi per video', 'Archivio non disponibile'],
+  ru: ['История', 'Удалять вместе с историей FreeTube', 'Видео', 'Удалить экономию по видео', 'Хранилище недоступно']
+}
+const labels = computed(() => messages[locale.value.split(/[-_]/)[0]] ?? messages.en)
+const historyOpen = ref(false)
+const count = ref('…')
+const failed = ref(false)
+const sync = ref(linked())
+async function history() {
+  historyOpen.value = !historyOpen.value
+  if (!historyOpen.value) return
+  sync.value = linked()
+  failed.value = false
+  try { count.value = await countSavings() } catch { failed.value = true }
+}
+function toggleSync() {
+  try {
+    localStorage.setItem('skip.linkHistory', String(!sync.value))
+    sync.value = !sync.value
+  } catch { failed.value = true }
+}
+async function clear() {
+  if (!window.confirm(labels.value[3] + '?')) return
+  failed.value = !await clearSavings()
+  if (!failed.value) count.value = 0
+}
 const title = computed(() => t('Settings.Player Settings.Skip Silence'))
 const open = ref(false)
 const panel = useTemplateRef('panel')
@@ -157,6 +204,7 @@ const fields = computed(() => [
 ])
 
 function close() {
+  historyOpen.value = false
   panelObserver.disconnect()
   open.value = false
   emit('visibility', false)

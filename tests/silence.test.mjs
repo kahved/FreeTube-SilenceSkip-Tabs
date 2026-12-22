@@ -1,4 +1,4 @@
-import { createCalibration, createSavings, formatSaved } from '../src/renderer/helpers/silence/metrics.js'
+import { createCalibration, formatSaved } from '../src/renderer/helpers/silence/metrics.js'
 import { cacheAudio } from '../src/renderer/helpers/silence/buffer.js'
 import { createQuietTimer, isSilenceMuted, monitorAudio } from '../src/renderer/helpers/silence/monitor.js'
 import test from 'node:test'
@@ -451,23 +451,7 @@ test('accelerated playback returns to the original rate before the next voice', 
   controller.stop()
 })
 
-test('savings persist as one counter with batched writes and a fresh session', () => {
-  let now = 0
-  const writes = []
-  const storage = { getItem: () => writes.at(-1), setItem: (_, value) => writes.push(value) }
-  const stats = createSavings(storage, () => now)
-  stats.add(1.25)
-  stats.add(1.75)
-  assert.deepEqual(stats.snapshot(), { video: 3, total: 3 })
-  assert.equal(writes.length, 0)
-  now = 31000
-  stats.add(0.5)
-  assert.deepEqual(writes, ['3500'])
-  stats.add(0.5)
-  stats.flush()
-  stats.flush()
-  assert.deepEqual(writes, ['3500', '4000'])
-  assert.deepEqual(createSavings(storage).snapshot(), { video: 0, total: 4 })
+test('saved time displays minutes and hours', () => {
   assert.equal(formatSaved(3662), '1:01:02')
   assert.equal(formatSaved(62), '01:02')
 })

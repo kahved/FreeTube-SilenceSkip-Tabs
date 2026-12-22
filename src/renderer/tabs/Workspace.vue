@@ -30,8 +30,13 @@
           <span
             v-if="tab.playing"
             aria-hidden="true"
-          >{{ symbols.audio }}</span>
+          class="wave"
+          >▂▆▄▇▃</span>
           {{ label(tab) }}
+          <span v-if="tab.progress" class="time">
+            {{ tab.progress.label }}
+            <span class="elapsed" :style="{ width: tab.progress.percent + '%' }" />
+          </span>
         </button>
         <button
           :title="t('Tabs.Close') + ' (Ctrl+W)'"
@@ -70,6 +75,8 @@
     :key="tab.id"
     data-tab-pane
     :inert="tab.id !== selected"
+    @timeupdate.capture="progress(tab, $event.target)"
+    @emptied.capture="tab.progress = null"
     @play.capture="mediaEvent"
     @pause.capture="mediaEvent"
     @ended.capture="mediaEvent"
@@ -85,6 +92,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { formatSaved } from '../helpers/silence/metrics.js'
 import TabPane from './TabPane.vue'
 import { useWorkspace } from './workspace'
 
@@ -93,7 +101,7 @@ const { tabs, mounted, selected, label, run, mediaEvent, titleFor } = useWorkspa
 const menu = shallowRef(null)
 const drag = ref('')
 const hover = ref('')
-const symbols = { audio: '♫', close: '×', add: '+' }
+const symbols = { close: '×', add: '+' }
 const choices = computed(() => [
   ['refresh', t('Tabs.Reload')],
   ['duplicate', t('Tabs.Duplicate')],
@@ -102,6 +110,22 @@ const choices = computed(() => [
   ['reopen', t('Tabs.Reopen')],
   ['close', t('Tabs.Close')]
 ])
+
+function progress(tab, media) {
+  if (!media.matches('video.player')) return
+  if (!Number.isFinite(media.duration) || media.duration <= 0) {
+    tab.progress = null
+    return
+  }
+  const second = Math.floor(media.currentTime)
+  if (second === tab.progress?.second && media.duration === tab.progress.duration) return
+  tab.progress = {
+    second,
+    duration: media.duration,
+    label: formatSaved(second) + ' / ' + formatSaved(Math.floor(media.duration)),
+    percent: Math.min(100, media.currentTime * 100 / media.duration)
+  }
+}
 
 function wheel(event) {
   if (event.currentTarget.scrollWidth > event.currentTarget.clientWidth && event.deltaY) {

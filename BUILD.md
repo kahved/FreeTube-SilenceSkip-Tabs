@@ -123,17 +123,17 @@ pnpm run build:verified
 
 The command stops at the first failed step. Run `pnpm run lint:tests` or `pnpm test` separately to investigate. These checks do not sign files or publish a release.
 
-## Older releases
+## Build a specific release
 
 To build an exact release, copy its tag from [Releases](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases). In a fresh clone, after step 2, run for example:
 
 ```sh
-git switch --detach v0.26.1-skip.18
+git switch --detach v0.26.1-skip.20
 pnpm install --frozen-lockfile
-pnpm run build:silenceskip
+pnpm run build:skiptabs
 ```
 
-The older command also works on current main. For tags before skip.16, such as skip.15, replace the last line with `pnpm run pack` followed by `node _scripts/build-silenceskip.mjs`. Check that tag’s workflow for tool versions. To return to current development, run `git switch main` and repeat steps 3 and 4.
+To return to current development, run `git switch main` and repeat steps 3 and 4.
 
 ## Troubleshooting
 
