@@ -58,9 +58,12 @@ jobs:
       - name: Install Linux packaging tools
         if: contains(env.SKIPTABS_TARGETS, 'rpm') || contains(env.SKIPTABS_TARGETS, 'pacman')
         run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools
+      - name: Assign Linux package revision
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          echo "BUILD_NUMBER=$(node -p 'Date.now()')" >> "$GITHUB_ENV"
       - run: pnpm run build:skiptabs
-        env:
-          BUILD_NUMBER: ${{ runner.os == 'Linux' && format('{0}.{1}', github.run_number, github.run_attempt) || '' }}
       - name: Validate selected packages
         shell: bash
         run: |
@@ -83,7 +86,10 @@ jobs:
             case "$target" in
               deb)
                 test "$(dpkg-deb -f "$file" Package)" = freetube-silenceskip
-                [[ "$(dpkg-deb -f "$file" Version)" == *-"$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ]] ;;
+                actual=$(dpkg-deb -f "$file" Version)
+                echo "Debian package version: $actual"
+                [[ "$actual" == *-"$BUILD_NUMBER" ]]
+                ;;
               rpm) rpm -qp "$file" ;;
               pacman) tar -tJf "$file" > entries && grep -E '(^|/)\.PKGINFO$' entries || exit 1 ;;
               zip|7z)

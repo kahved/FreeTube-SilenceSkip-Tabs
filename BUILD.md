@@ -46,7 +46,13 @@ This runs the SkipTabs packaging script from [package.json](package.json) for yo
 | `-x86_64.AppImage` | Allow execution in file properties and open the file. |
 | `-amd64.deb` | On Debian or Ubuntu, open the package with your software installer. |
 
-On Linux choose one of the two files. Building alone does not install the app. Local builds can share a profile with an installed SkipTabs release. Close SkipTabs before testing.
+On Linux choose the package for your distribution. Building alone does not install the app. Local builds can share a profile with an installed SkipTabs release. Close SkipTabs before testing.
+
+### Updating a Debian test build
+
+The application version stays the same until a new release is prepared. Each Linux build gets a timestamp-based package revision in milliseconds since the Unix epoch. This makes a later build of the same application version an upgrade in Debian, even when switching between local, Build and Release workflows. Package names still use the application version.
+
+You can inspect the package before installing it with `dpkg-deb -f ./package.deb Version`. To check the installed version, run `dpkg-query -W freetube-silenceskip`. Replace `package.deb` with the actual filename. Close the running application before updating.
 
 ## GitHub Actions
 

@@ -16,6 +16,8 @@ await build({
   targets: platform.createTarget(formats, Arch.x64),
   config: {
     ...config,
+    // Linux package revisions must increase across local builds and separate Actions workflows.
+    ...(windows ? {} : { buildNumber: process.env.BUILD_NUMBER || String(Date.now()) }),
     appImage: { artifactName: name + '-x86_64.AppImage' },
     deb: {
       ...config.deb,

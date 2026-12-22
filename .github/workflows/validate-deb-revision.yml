@@ -1,0 +1,18 @@
+name: Verify Debian package revision
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  test:
+    if: github.event.before == '9bd541ce5676d77129a51b555cd48e83890d4a9e' && github.repository == 'kahved/FreeTube-SilenceSkip-Tabs'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/silenceskip.yml
+    with:
+      linux: deb
+      windows: ''
+      release: false
