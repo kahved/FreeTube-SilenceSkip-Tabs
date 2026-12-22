@@ -370,6 +370,30 @@ Settings:
     Hide Side Bar Labels: Ocultar título na barra lateral
     Hide FreeTube Header Logo: Ocultar o logotipo "FreeTube" na barra superior
   Player Settings:
+    Silence Auto: Limite automático (experimental)
+    Saved Video: Economia neste vídeo
+    Saved Total: Economia total
+    Skip Silence: Pular silêncios (experimental)
+    Silence Jump Short: Pulo direto
+    Silence Mute: Silenciar ao acelerar
+    Silence Instant: Pular silêncios detectados previamente
+    Silence Graph:
+      Quiet: Abaixo do limite
+      Retry: Erro de áudio · Tentando novamente (S06)
+      Waiting: Aguardando dados de áudio
+      Paused: Reproduza o vídeo para medir o áudio
+      Muted: Ative o som para a análise ao vivo
+      Realtime: Medição ao vivo · Sem prévia
+      Level: Nível
+      Threshold: Limite
+      Now: Agora
+      Skipped: Pulado
+      Faster: Acelerado
+      Missing: Sem dados
+      Seconds: s
+    Silence Threshold: Limite de silêncio
+    Silence Duration: Margem antes e depois do som
+    Silence Speed: Velocidade durante os silêncios
     Player Settings: 'Reprodução'
     Play Next Video: 'Reprodução automática de vídeos recomendados'
     Turn on Subtitles by Default: 'Habilitar legendas por padrão'
@@ -1172,3 +1196,12 @@ Screenshot Clipboard Success: Captura de tela salva na área de transferência
 Screenshot Clipboard Error: Falha ao copiar captura de tela para área de transferência
 SponsorBlock Disabled on Channel: SponsorBlock desativado em {channel}
 SponsorBlock Enabled on Channel: SponsorBlock ativado para {channel}
+Tabs:
+  New: Nova guia
+  Close: Fechar guia
+  Reload: Recarregar
+  Duplicate: Duplicar
+  Close Others: Fechar outras guias
+  Close Right: Fechar guias à direita
+  Reopen: Reabrir guia fechada
+  Limit: Limite de 20 guias atingido

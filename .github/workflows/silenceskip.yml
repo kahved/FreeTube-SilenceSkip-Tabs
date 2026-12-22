@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish verified v0.26.1-skip.18 packages
+        description: Publish verified v0.26.1-skip.19 packages
         type: boolean
         default: false
 
@@ -135,7 +135,9 @@ jobs:
     needs: provenance
     if: >-
       github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_dispatch' && inputs.publish
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+       (github.event_name == 'push' && github.event.before == '009c2e3cb4e803b6f4b59a9141064aaac1bbd417' &&
+        github.event.head_commit.message == 'Release FreeTube 0.26.1 - SkipTabs 19'))
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -154,7 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           cd packages
-          version=0.26.1-skip.18
+          version=0.26.1-skip.19
           tag="v$version"
           base="FreeTube-${version/-skip./-SkipTabs-}"
           files=("$base-amd64.deb" "$base-x86_64.AppImage" "$base-Portable-x64.zip" SHA256SUMS)
@@ -164,14 +166,18 @@ jobs:
           done
           url="$GITHUB_SERVER_URL/$GH_REPO"
           cat > notes.md <<EOF
-          **Settings search now stays below the tabs, including while scrolling.**
+          **Player controls now belong to the video tab that created them.**
 
-          ### Tabs and Settings
-          - The tab strip is 50% taller and runs from the sidebar to the opposite edge. Thin dividers separate adjacent tabs.
-          - The Settings sidebar and section links account for the taller strip. Focusing search in a narrow window also respects the tab bar.
+          ### Tabs
+          - Closing one video tab no longer clears the shared button registrations used by other players. This addresses a case where the right side of the toolbar could disappear after resizing or switching tabs.
+          - Tab actions now use FreeTube's translation system.
 
-          ### FreeTube sync
-          Includes 17 upstream commits through [3aa69f1](https://github.com/FreeTubeApp/FreeTube/commit/3aa69f164441bb432d7410b0e27b81e2119bb0ac), including player and YouTube API updates.
+          ### SilenceSkip
+          - The smaller on/off switch stays at the bottom of the panel as you scroll. Turning it off dims and disables the settings above it.
+          - Jump ahead and mute during speed-up remain side by side. Playback speed and seeking logic are unchanged.
+
+          ### Languages
+          German, French, Spanish, Brazilian Portuguese, Russian and Italian join English and Turkish for Tabs and SilenceSkip.
 
           ### Downloads
           Choose one file under **Assets**. This independent fork installs separately from FreeTube.
@@ -183,7 +189,7 @@ jobs:
           ### Verification
           Both Windows and Linux builds must pass test linting and the automated test suite before packaging. GitHub Actions verifies the build provenance of each package and **SHA256SUMS** before publication.
 
-          [Changes since skip.17]($url/compare/v0.26.1-skip.17...$tag) · [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
+          [Changes since skip.18]($url/compare/v0.26.1-skip.18...$tag) · [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
           EOF
           {
             echo
@@ -195,7 +201,7 @@ jobs:
               printf '| `%s` | `%s` |\n' "$file" "$hash"
             done < SHA256SUMS
           } >> notes.md
-          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube 0.26.1 - SkipTabs 18" --notes-file notes.md --draft
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube 0.26.1 - SkipTabs 19" --notes-file notes.md --draft
           gh release edit "$tag" --draft=false
           gh release view "$tag" --json assets,isDraft,body,url > published.json
           python3 - "${files[@]}" <<'PY'

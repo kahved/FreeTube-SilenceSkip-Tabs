@@ -373,6 +373,30 @@ Settings:
     Hide Side Bar Labels: Nascondi le etichette della barra laterale
     Hide FreeTube Header Logo: Nascondi il logo dell'intestazione di FreeTube
   Player Settings:
+    Silence Auto: Soglia automatica (sperimentale)
+    Saved Video: Risparmio nel video
+    Saved Total: Risparmio totale
+    Skip Silence: Salta i silenzi (sperimentale)
+    Silence Jump Short: Salto diretto
+    Silence Mute: Disattiva audio in accelerazione
+    Silence Instant: Salta i silenzi rilevati in anticipo
+    Silence Graph:
+      Quiet: Sotto la soglia
+      Retry: Errore audio · Nuovo tentativo (S06)
+      Waiting: In attesa di dati audio
+      Paused: Riproduci il video per misurare l’audio
+      Muted: Attiva l’audio per l’analisi in tempo reale
+      Realtime: Misura in tempo reale · Nessuna anteprima
+      Level: Livello
+      Threshold: Soglia
+      Now: Ora
+      Skipped: Saltato
+      Faster: Accelerato
+      Missing: Nessun dato
+      Seconds: s
+    Silence Threshold: Soglia di silenzio
+    Silence Duration: Margine prima e dopo il suono
+    Silence Speed: Velocità durante i silenzi
     Player Settings: 'Lettore'
     Play Next Video: 'Riproduzione automatica dei video consigliati'
     Turn on Subtitles by Default: 'Abilita i sottotitoli per impostazione predefinita'
@@ -1174,3 +1198,12 @@ Screenshot Clipboard Success: Screenshot salvato negli appunti
 Screenshot Clipboard Error: Impossibile copiare lo screenshot negli appunti
 SponsorBlock Disabled on Channel: SponsorBlock disabilitato su {channel}
 SponsorBlock Enabled on Channel: SponsorBlock abilitato su {channel}
+Tabs:
+  New: Nuova scheda
+  Close: Chiudi scheda
+  Reload: Ricarica
+  Duplicate: Duplica
+  Close Others: Chiudi le altre schede
+  Close Right: Chiudi le schede a destra
+  Reopen: Riapri scheda chiusa
+  Limit: Limite di 20 schede raggiunto

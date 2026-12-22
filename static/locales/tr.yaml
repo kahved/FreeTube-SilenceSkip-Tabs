@@ -1203,3 +1203,12 @@ Screenshot Clipboard Success: Ekran görüntüsü panoya kaydedildi
 Screenshot Clipboard Error: Ekran görüntüsü panoya kopyalanamadı
 SponsorBlock Disabled on Channel: '{channel} için SponsorBlock devre dışı bırakıldı'
 SponsorBlock Enabled on Channel: '{channel} için SponsorBlock etkinleştirildi'
+Tabs:
+  New: Yeni sekme
+  Close: Sekmeyi kapat
+  Reload: Yenile
+  Duplicate: Sekmeyi çoğalt
+  Close Others: Diğer sekmeleri kapat
+  Close Right: Sağdaki sekmeleri kapat
+  Reopen: Kapatılan sekmeyi aç
+  Limit: Sekme sınırına ulaşıldı (20)

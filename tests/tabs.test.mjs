@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { playerControls } from '../src/renderer/components/FtShakaVideoPlayer/playerControls.js'
 import { current, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
 
 test('two tabs at the same URL have independent navigation and scroll positions', () => {
@@ -72,4 +73,29 @@ test('video tabs never display an opaque ID or raw link while loading', () => {
   }
   assert.equal(videoLabel(path, '  Real   title ', 'Video'), 'Real title')
   assert.equal(videoLabel('/trending', '', 'Video'), null)
+})
+
+test('rebuilding controls in one tab survives closing another player', () => {
+  const registry = {
+    registerElement (name, factory) {
+      assert.equal(name, 'ft_silence')
+      assert.equal(this.factory, undefined)
+      this.factory = factory
+    }
+  }
+  class EmptyElement {}
+  const first = { value: {} }
+  const second = { value: {} }
+  const a = playerControls(registry, first, EmptyElement)
+  const b = playerControls(registry, second, EmptyElement)
+  const render = container => registry.factory.create(null, { getVideoContainer: () => container.value })
+  a.registerElement('ft_silence', { create: () => 'A' })
+  b.registerElement('ft_silence', { create: () => 'B' })
+  assert.equal(render(first), 'A')
+  assert.equal(render(second), 'B')
+  b.release()
+  assert.equal(render(first), 'A')
+  assert.ok(render(second) instanceof EmptyElement)
+  a.release()
+  assert.ok(render(first) instanceof EmptyElement)
 })

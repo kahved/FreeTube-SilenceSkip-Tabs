@@ -1291,3 +1291,12 @@ KeyboardShortcutPrompt:
   End: Seek to the end of the video
   Skip to Next Video: Skip to the next video in a playlist or next recommended video
   Skip to Previous Video: Skip to the previous video in a playlist
+Tabs:
+  New: New tab
+  Close: Close tab
+  Reload: Reload
+  Duplicate: Duplicate
+  Close Others: Close other tabs
+  Close Right: Close tabs to the right
+  Reopen: Reopen closed tab
+  Limit: Tab limit reached (20)

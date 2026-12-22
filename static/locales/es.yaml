@@ -371,6 +371,30 @@ Settings:
     Hide Side Bar Labels: Ocultar las etiquetas de la barra lateral
     Hide FreeTube Header Logo: Ocultar el logotipo de Freetube de la parte superior
   Player Settings:
+    Silence Auto: Umbral automático (experimental)
+    Saved Video: Ahorro en este vídeo
+    Saved Total: Ahorro total
+    Skip Silence: Saltar silencios (experimental)
+    Silence Jump Short: Salto directo
+    Silence Mute: Silenciar al acelerar
+    Silence Instant: Saltar silencios detectados de antemano
+    Silence Graph:
+      Quiet: Bajo el umbral
+      Retry: Error de audio · Reintentando (S06)
+      Waiting: Esperando datos de audio
+      Paused: Reproduce el vídeo para medir el audio
+      Muted: Activa el sonido para el análisis en vivo
+      Realtime: Medición en vivo · Sin vista previa
+      Level: Nivel
+      Threshold: Umbral
+      Now: Ahora
+      Skipped: Omitido
+      Faster: Acelerado
+      Missing: Sin datos
+      Seconds: s
+    Silence Threshold: Umbral de silencio
+    Silence Duration: Margen antes y después del sonido
+    Silence Speed: Velocidad durante los silencios
     Player Settings: 'Reproductor'
     Play Next Video: 'Reproducción automática de videos recomendados'
     Turn on Subtitles by Default: 'Activar subtítulos de forma predeterminada'
@@ -1153,3 +1177,12 @@ Screenshot Clipboard Success: Captura de pantalla guardada en el portapapeles
 Screenshot Clipboard Error: Error al copiar la captura de pantalla al portapapeles
 SponsorBlock Enabled on Channel: Se activó SponsorBlock en {channel}
 SponsorBlock Disabled on Channel: Se desactivó SponsorBlock en {channel}
+Tabs:
+  New: Nueva pestaña
+  Close: Cerrar pestaña
+  Reload: Recargar
+  Duplicate: Duplicar
+  Close Others: Cerrar las demás pestañas
+  Close Right: Cerrar pestañas a la derecha
+  Reopen: Reabrir pestaña cerrada
+  Limit: Límite de 20 pestañas alcanzado

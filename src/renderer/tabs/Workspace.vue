@@ -34,7 +34,7 @@
           {{ label(tab) }}
         </button>
         <button
-          :title="tr('Close tab', 'Sekmeyi kapat') + ' (Ctrl+W)'"
+          :title="t('Tabs.Close') + ' (Ctrl+W)'"
           @click="run('close', tab)"
         >
           {{ symbols.close }}
@@ -43,7 +43,7 @@
     </div>
     <button
       class="addTab"
-      :title="tr('New tab', 'Yeni sekme') + ' (Ctrl+T)'"
+      :title="t('Tabs.New') + ' (Ctrl+T)'"
       @click="run('open')"
       @contextmenu.prevent.stop="run('reopen')"
     >
@@ -55,11 +55,11 @@
       :style="{ left: menu.x + 'px', top: menu.y + 'px' }"
     >
       <button
-        v-for="[action, en, turkish] in choices"
+        v-for="[action, caption] in choices"
         :key="action"
         @click="run(action, menu.tab); menu = null"
       >
-        {{ tr(en, turkish) }}
+        {{ caption }}
       </button>
     </div>
   </div>
@@ -83,26 +83,25 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TabPane from './TabPane.vue'
 import { useWorkspace } from './workspace'
 
-const { locale } = useI18n()
-const tr = (en, turkish) => locale.value.startsWith('tr') ? turkish : en
-const { tabs, mounted, selected, label, run, mediaEvent, titleFor } = useWorkspace(tr)
+const { t } = useI18n()
+const { tabs, mounted, selected, label, run, mediaEvent, titleFor } = useWorkspace(t)
 const menu = shallowRef(null)
 const drag = ref('')
 const hover = ref('')
 const symbols = { audio: '♫', close: '×', add: '+' }
-const choices = [
-  ['refresh', 'Reload', 'Yenile'],
-  ['duplicate', 'Duplicate', 'Sekmeyi çoğalt'],
-  ['others', 'Close other tabs', 'Diğer sekmeleri kapat'],
-  ['right', 'Close tabs to the right', 'Sağdaki sekmeleri kapat'],
-  ['reopen', 'Reopen closed tab', 'Kapatılan sekmeyi aç'],
-  ['close', 'Close tab', 'Sekmeyi kapat']
-]
+const choices = computed(() => [
+  ['refresh', t('Tabs.Reload')],
+  ['duplicate', t('Tabs.Duplicate')],
+  ['others', t('Tabs.Close Others')],
+  ['right', t('Tabs.Close Right')],
+  ['reopen', t('Tabs.Reopen')],
+  ['close', t('Tabs.Close')]
+])
 
 function wheel(event) {
   if (event.currentTarget.scrollWidth > event.currentTarget.clientWidth && event.deltaY) {

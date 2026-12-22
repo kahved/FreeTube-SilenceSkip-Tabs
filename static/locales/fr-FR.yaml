@@ -370,6 +370,30 @@ Settings:
     Hide Side Bar Labels: Masquer les étiquettes dans la barre latérale
     Hide FreeTube Header Logo: Masquer le logo FreeTube dans l’en-tête
   Player Settings:
+    Silence Auto: Seuil automatique (expérimental)
+    Saved Video: Gain sur cette vidéo
+    Saved Total: Gain total
+    Skip Silence: Passer les silences (expérimental)
+    Silence Jump Short: Saut direct
+    Silence Mute: Couper le son en accéléré
+    Silence Instant: Passer les silences détectés à l’avance
+    Silence Graph:
+      Quiet: Sous le seuil
+      Retry: Erreur audio · Nouvel essai (S06)
+      Waiting: En attente de données audio
+      Paused: Lancez la vidéo pour mesurer le son
+      Muted: Activez le son pour l’analyse en direct
+      Realtime: Mesure en direct · Aucun aperçu
+      Level: Niveau
+      Threshold: Seuil
+      Now: Maintenant
+      Skipped: Passé
+      Faster: Accéléré
+      Missing: Sans données
+      Seconds: s
+    Silence Threshold: Seuil de silence
+    Silence Duration: Marge avant et après le son
+    Silence Speed: Vitesse pendant les silences
     Player Settings: 'Lecteur'
     Play Next Video: 'Lecture automatique des vidéos recommandées'
     Turn on Subtitles by Default: 'Activer les sous-titres par défaut'
@@ -1176,3 +1200,12 @@ Screenshot Clipboard Error: Échec de la copie de l'écran vers le presse-papier
 Screenshot Clipboard Success: Copie d'écran enregistrée dans le presse-papier
 SponsorBlock Disabled on Channel: SponsorBlock est désactivé sur {channel}
 SponsorBlock Enabled on Channel: SponsorBlock est activé sur {channel}
+Tabs:
+  New: Nouvel onglet
+  Close: Fermer l’onglet
+  Reload: Actualiser
+  Duplicate: Dupliquer
+  Close Others: Fermer les autres onglets
+  Close Right: Fermer les onglets à droite
+  Reopen: Rouvrir l’onglet fermé
+  Limit: Limite de 20 onglets atteinte

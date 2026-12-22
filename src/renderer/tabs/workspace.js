@@ -10,7 +10,7 @@ const sessionKey = 'ft.openTabs.v1'
 const blank = '/__tab_dispose'
 const emptyPage = { render: () => null }
 
-export function useWorkspace(tr) {
+export function useWorkspace(t) {
   const shell = useRouter()
   const home = '/' + store.getters.getLandingPage
   const initial = shell.currentRoute.value.fullPath
@@ -252,7 +252,7 @@ export function useWorkspace(tr) {
 
   async function add(path = home, background = false, title = '', existing) {
     if (tabs.length >= limit) {
-      showToast(tr('Tab limit reached (20)', 'Sekme sınırına ulaşıldı (20)'))
+      showToast(t('Tabs.Limit'))
       return
     }
     if (!valid(path)) return

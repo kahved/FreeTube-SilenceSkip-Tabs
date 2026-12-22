@@ -371,6 +371,30 @@ Settings:
     Hide Side Bar Labels: Seitenleisten-Beschriftungen ausblenden
     Hide FreeTube Header Logo: FreeTube-Titellogo ausblenden
   Player Settings:
+    Silence Auto: Automatischer Schwellenwert (experimentell)
+    Saved Video: In diesem Video gespart
+    Saved Total: Insgesamt gespart
+    Skip Silence: Stille überspringen (experimentell)
+    Silence Jump Short: Direkt springen
+    Silence Mute: Beim Beschleunigen stummschalten
+    Silence Instant: Vorab erkannte Stille überspringen
+    Silence Graph:
+      Quiet: Unter dem Schwellenwert
+      Retry: Audiofehler · Neuer Versuch (S06)
+      Waiting: Warte auf Audiodaten
+      Paused: Video zur Messung abspielen
+      Muted: Ton für Live-Analyse einschalten
+      Realtime: Live-Messung · Keine Vorschau
+      Level: Pegel
+      Threshold: Schwelle
+      Now: Jetzt
+      Skipped: Übersprungen
+      Faster: Schneller
+      Missing: Keine Daten
+      Seconds: s
+    Silence Threshold: Schwelle für Stille
+    Silence Duration: Puffer vor und nach dem Ton
+    Silence Speed: Tempo bei Stille
     Player Settings: Video-Player
     Play Next Video: Empfohlene Videos automatisch abspielen
     Turn on Subtitles by Default: Untertitel standardmäßig einschalten
@@ -1174,3 +1198,12 @@ Screenshot Clipboard Success: Screenshot in der Zwischenablage gespeichert
 Screenshot Clipboard Error: Screenshot-Kopie in die Zwischenablage ist fehlgeschlagen
 SponsorBlock Disabled on Channel: SponsorBlock auf {channel} deaktiviert
 SponsorBlock Enabled on Channel: SponsorBlock auf {channel} aktiviert
+Tabs:
+  New: Neuer Tab
+  Close: Tab schließen
+  Reload: Neu laden
+  Duplicate: Tab duplizieren
+  Close Others: Andere Tabs schließen
+  Close Right: Tabs rechts schließen
+  Reopen: Geschlossenen Tab wieder öffnen
+  Limit: Tab-Limit erreicht (20)

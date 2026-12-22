@@ -24,10 +24,10 @@
   box-sizing: border-box;
   inline-size: min(360px, calc(100% - 20px));
   max-block-size: calc(100% - 74px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding-block: 14px;
-  padding-inline: 16px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding-inline: 12px;
   color: #fff;
   background: rgb(22 25 31 / 97%);
   border: 1px solid #ffffff36;
@@ -48,6 +48,14 @@
   gap: 10px;
 }
 
+.silenceScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-block: 14px 4px;
+  padding-inline: 4px;
+  scrollbar-width: thin;
+}
+
 .silenceControls {
   min-inline-size: 0;
   margin: 0;
@@ -62,11 +70,6 @@
 
 .silenceControls:disabled :is(button, input) {
   cursor: not-allowed;
-}
-
-.mainToggle {
-  margin-block-end: 2px;
-  border-block-end: 1px solid #ffffff36;
 }
 
 .setting {
@@ -153,15 +156,27 @@
 
 .switchRow.mainToggle {
   font-weight: 600;
+  min-block-size: 33px;
+  padding-block: 4px;
+  font-size: 13px;
+  border-block-start: 1px solid #ffffff36;
+  border-radius: 0;
+  outline-offset: -2px;
 }
 
 .silenceOptions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 8px;
 }
 
 .silenceOptions .switchRow {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   gap: 5px;
   font-size: 13px;
+}
+
+.mainToggle::after {
+  transform: scale(0.92);
 }

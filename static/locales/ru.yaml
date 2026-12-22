@@ -369,6 +369,30 @@ Settings:
     Hide Side Bar Labels: Скрыть надписи боковой панели
     Hide FreeTube Header Logo: Скрыть значок FreeTube
   Player Settings:
+    Silence Auto: Автопорог (экспериментально)
+    Saved Video: Сэкономлено в этом видео
+    Saved Total: Всего сэкономлено
+    Skip Silence: Пропуск тишины (экспериментально)
+    Silence Jump Short: Пропуск
+    Silence Mute: Без звука при ускорении
+    Silence Instant: Пропускать заранее обнаруженные паузы
+    Silence Graph:
+      Quiet: Ниже порога
+      Retry: Ошибка аудио · Повтор (S06)
+      Waiting: Ожидание аудиоданных
+      Paused: Запустите видео для измерения
+      Muted: Включите звук для анализа
+      Realtime: Измерение в реальном времени · Без предпросмотра
+      Level: Уровень
+      Threshold: Порог
+      Now: Сейчас
+      Skipped: Пропущено
+      Faster: Ускорено
+      Missing: Нет данных
+      Seconds: с
+    Silence Threshold: Порог тишины
+    Silence Duration: Запас до и после звука
+    Silence Speed: Скорость во время тишины
     Player Settings: 'Проигрыватель'
     Play Next Video: 'Автоматическое воспроизведение рекомендуемых видеороликов'
     Turn on Subtitles by Default: 'Субтитры по умолчанию включены'
@@ -1163,3 +1187,12 @@ Screenshot Clipboard Success: Скриншот сохранён в буфер о
 Screenshot Clipboard Error: Не удалось скопировать скриншот в буфер обмена
 SponsorBlock Disabled on Channel: SponsorBlock отключён для канала {channel}
 SponsorBlock Enabled on Channel: SponsorBlock включён для канала {channel}
+Tabs:
+  New: Новая вкладка
+  Close: Закрыть вкладку
+  Reload: Обновить
+  Duplicate: Дублировать
+  Close Others: Закрыть другие вкладки
+  Close Right: Закрыть вкладки справа
+  Reopen: Открыть закрытую вкладку
+  Limit: Достигнут лимит вкладок (20)

@@ -141,6 +141,7 @@
 <script setup>
 import { FontAwesomeIcon, FontAwesomeLayers } from '@fortawesome/vue-fontawesome'
 import shaka from 'shaka-player'
+import { playerControls } from './playerControls.js'
 import { createTrackReader } from '../../helpers/silence/track.js'
 import { createSavings } from '../../helpers/silence/metrics.js'
 import { cacheAudio } from '../../helpers/silence/buffer.js'
@@ -1762,7 +1763,9 @@ async function takeScreenshot() {
 
 // #region custom player controls
 
-const { ContextMenu: shakaContextMenu, Controls: shakaControls, OverflowMenu: shakaOverflowMenu } = shaka.ui
+const shakaContextMenu = playerControls(shaka.ui.ContextMenu, container, shaka.ui.Element)
+const shakaControls = playerControls(shaka.ui.Controls, container, shaka.ui.Element)
+const shakaOverflowMenu = playerControls(shaka.ui.OverflowMenu, container, shaka.ui.Element)
 
 function registerAudioTrackSelection() {
   /** @implements {shaka.extern.IUIElement.Factory} */
@@ -1981,38 +1984,10 @@ function registerSkipButtons() {
   shakaOverflowMenu.registerElement('ft_skip_previous', skipPreviousButtonFactory)
 }
 
-/**
- * As shaka-player doesn't let you unregister custom control factories,
- * overwrite them with `null` instead so the referenced objects
- * (e.g. {@linkcode events}, {@linkcode fullWindowEnabled}) can get garbage collected
- */
 function cleanUpCustomPlayerControls() {
-  shakaControls.registerElement('ft_silence', null)
-  shakaControls.registerElement('ft_audio_tracks', null)
-  shakaOverflowMenu.registerElement('ft_audio_tracks', null)
-
-  shakaControls.registerElement('ft_autoplay_toggle', null)
-  shakaOverflowMenu.registerElement('ft_autoplay_toggle', null)
-
-  shakaControls.registerElement('ft_theatre_mode', null)
-  shakaOverflowMenu.registerElement('ft_theatre_mode', null)
-
-  shakaControls.registerElement('ft_full_window', null)
-  shakaOverflowMenu.registerElement('ft_full_window', null)
-
-  shakaControls.registerElement('ft_legacy_quality', null)
-  shakaOverflowMenu.registerElement('ft_legacy_quality', null)
-
-  shakaContextMenu.registerElement('ft_stats', null)
-
-  shakaControls.registerElement('ft_screenshot', null)
-  shakaOverflowMenu.registerElement('ft_screenshot', null)
-
-  shakaControls.registerElement('ft_next_previous', null)
-  shakaOverflowMenu.registerElement('ft_next_previous', null)
-
-  shakaControls.registerElement('ft_skip_previous', null)
-  shakaOverflowMenu.registerElement('ft_skip_previous', null)
+  shakaControls.release()
+  shakaOverflowMenu.release()
+  shakaContextMenu.release()
 }
 
 // #endregion custom player controls
