@@ -1,34 +1,44 @@
-name: SilenceSkip verification
+name: SkipTabs shared build
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - README.md
-      - BUILD.md
-      - docs/silence-player.png
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      publish:
-        description: Publish verified v0.26.1-skip.20 packages
+      linux:
+        type: string
+      windows:
+        type: string
+      release:
         type: boolean
-        default: false
-
 permissions: {}
-
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      systems: ${{ steps.select.outputs.systems }}
+    steps:
+      - id: select
+        shell: python
+        env:
+          LINUX: ${{ inputs.linux }}
+          WINDOWS: ${{ inputs.windows }}
+        run: |
+          import os, json
+          systems = [s for s in ('linux', 'windows') if os.environ[s.upper()].strip()]
+          if not systems:
+              raise SystemExit('Select at least one package')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('systems=' + json.dumps(systems), file=output)
   build:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' ||
-       (github.event_name == 'workflow_dispatch' && !inputs.publish))
+    needs: plan
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
+        system: ${{ fromJSON(needs.plan.outputs.systems) }}
+    runs-on: ${{ matrix.system == 'linux' && 'ubuntu-24.04' || 'windows-2022' }}
     timeout-minutes: 35
+    env:
+      SKIPTABS_TARGETS: ${{ matrix.system == 'linux' && inputs.linux || inputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -45,35 +55,117 @@ jobs:
         run: pnpm run lint:tests
       - name: Run all tests
         run: pnpm test
+      - name: Install RPM tooling
+        if: contains(env.SKIPTABS_TARGETS, 'rpm')
+        run: sudo apt-get update && sudo apt-get install -y rpm
       - run: pnpm run build:skiptabs
         env:
           BUILD_NUMBER: ${{ runner.os == 'Linux' && format('{0}.{1}', github.run_number, github.run_attempt) || '' }}
-      - name: Check package names and calculate hashes
+      - name: Validate selected packages
         shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           version=$(node -p "require('./package.json').version")
-          cd build
           base="FreeTube-${version/-skip./-SkipTabs-}"
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            test "$(dpkg-deb -f "$base-amd64.deb" Package)" = freetube-silenceskip
-            actual=$(dpkg-deb -f "$base-amd64.deb" Version)
-            echo "Debian version $actual"
-            [[ "$actual" == *-"$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ]]
-            sha256sum "$base-amd64.deb" "$base-x86_64.AppImage" > Linux.sha256
-          else
-            sha256sum "$base-Portable-x64.zip" > Windows.sha256
-          fi
+          cd build
+          for target in $SKIPTABS_TARGETS; do
+            case "$target" in
+              deb) file="$base-amd64.deb" ;;
+              AppImage) file="$base-x86_64.AppImage" ;;
+              rpm) file="$base-x86_64.rpm" ;;
+              pacman) file="$base-x86_64.pkg.tar.xz" ;;
+              portable) file="$base-Portable-x64.exe" ;;
+              zip) file="$base-Portable-x64.zip" ;;
+              7z) file="$base-Portable-x64.7z" ;;
+              *) exit 1 ;;
+            esac
+            test -s "$file"
+            case "$target" in
+              deb)
+                test "$(dpkg-deb -f "$file" Package)" = freetube-silenceskip
+                [[ "$(dpkg-deb -f "$file" Version)" == *-"$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ]] ;;
+              rpm) rpm -qp "$file" ;;
+              pacman) tar -tJf "$file" > entries && grep -E '(^|/)\.PKGINFO$' entries || exit 1 ;;
+              zip|7z)
+                7z t "$file"
+                7z l "$file" > entries
+                grep -F 'FreeTube SilenceSkip.exe' entries
+                grep -F 'app.asar' entries ;;
+              portable) test "$(head -c 2 "$file")" = MZ ;;
+              AppImage) chmod +x "$file" && "./$file" --appimage-version || exit 1 ;;
+            esac
+            sha256sum "$file" > "$file.sha256"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, 'deb')
         with:
-          name: packages-${{ matrix.os }}
+          name: packages-linux-x64-deb
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
           if-no-files-found: error
           path: |
-            build/*.AppImage
-            build/*.deb
-            build/*.zip
-            build/*.sha256
-
+            build/*-amd64.deb
+            build/*-amd64.deb.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, 'AppImage')
+        with:
+          name: packages-linux-x64-appimage
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/*-x86_64.AppImage
+            build/*-x86_64.AppImage.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, 'rpm')
+        with:
+          name: packages-linux-x64-rpm
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/*-x86_64.rpm
+            build/*-x86_64.rpm.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, 'pacman')
+        with:
+          name: packages-linux-x64-pacman
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/*-x86_64.pkg.tar.xz
+            build/*-x86_64.pkg.tar.xz.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, 'portable')
+        with:
+          name: packages-windows-x64-portable
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/*-Portable-x64.exe
+            build/*-Portable-x64.exe.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, 'zip')
+        with:
+          name: packages-windows-x64-zip
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/*-Portable-x64.zip
+            build/*-Portable-x64.zip.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: contains(env.SKIPTABS_TARGETS, '7z')
+        with:
+          name: packages-windows-x64-7z
+          retention-days: ${{ inputs.release && 7 || 3 }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            build/*-Portable-x64.7z
+            build/*-Portable-x64.7z.sha256
   provenance:
     if: github.repository == 'kahved/FreeTube-SilenceSkip-Tabs'
     needs: build
@@ -91,16 +183,14 @@ jobs:
           path: packages
       - run: |
           cd packages
-          cat Linux.sha256 Windows.sha256 > SHA256SUMS
+          set -euo pipefail
+          cat *.sha256 > SHA256SUMS
           sha256sum -c SHA256SUMS
-          rm Linux.sha256 Windows.sha256
-          unzip -tq *-Portable-x64.zip
-          unzip -Z1 *-Portable-x64.zip > "$RUNNER_TEMP/zip-entries"
-          grep -Fx 'FreeTube SilenceSkip.exe' "$RUNNER_TEMP/zip-entries"
-          grep -Fx 'resources/app.asar' "$RUNNER_TEMP/zip-entries"
+          rm *.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: packages-checksums
+          retention-days: ${{ inputs.release && 7 || 3 }}
           path: packages/SHA256SUMS
           if-no-files-found: error
       - id: provenance
@@ -115,7 +205,7 @@ jobs:
         run: |
           set -euo pipefail
           cd packages
-          for file in *.AppImage *.deb *.zip SHA256SUMS; do
+          for file in *; do
             gh attestation verify "$file" --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY" \
               --source-digest "$GITHUB_SHA" --source-ref refs/heads/main \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/silenceskip.yml"
@@ -131,82 +221,3 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  publish:
-    needs: provenance
-    if: >-
-      github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_dispatch' && inputs.publish
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      actions: read
-      attestations: read
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: packages-*
-          merge-multiple: true
-          path: packages
-      - name: Verify exact files and publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          cd packages
-          version=0.26.1-skip.20
-          tag="v$version"
-          base="FreeTube-${version/-skip./-SkipTabs-}"
-          files=("$base-amd64.deb" "$base-x86_64.AppImage" "$base-Portable-x64.zip" SHA256SUMS)
-          for file in "${files[@]}"; do
-            gh attestation verify "$file" --repo "$GH_REPO" --source-digest "$GITHUB_SHA" \
-              --source-ref refs/heads/main --signer-workflow "$GH_REPO/.github/workflows/silenceskip.yml"
-          done
-          url="$GITHUB_SERVER_URL/$GH_REPO"
-          cat > notes.md <<EOF
-          **Saved time now follows each video across sessions.**
-
-          ### SilenceSkip
-          - The panel puts savings first. The fixed footer has a larger switch and a gear for history controls. Auto threshold keeps the current threshold visible.
-          - With watch history enabled, up to 99,000 video IDs, saved times and last-played timestamps stay on this device. Older records expire first.
-          - Deleting FreeTube history clears matching savings by default. Unlink this in the gear menu or clear per-video records separately. Your lifetime total carries over from SkipTabs 19.
-
-          ### Tabs
-          - The active tab has a stronger highlight. Video tabs show elapsed time, duration, playback progress and a waveform while playing.
-
-          ### Downloads
-          Choose one file under **Assets**. This independent fork installs separately from FreeTube.
-
-          - **Windows x64** — extract the entire Portable ZIP, then run **FreeTube SilenceSkip.exe**.
-          - **Debian / Ubuntu amd64** — install the **.deb** package.
-          - **Linux x86_64** — make the **.AppImage** executable and run it.
-
-          ### Verification
-          Both Windows and Linux builds must pass test linting and the automated test suite before packaging. GitHub Actions verifies the build provenance of each package and **SHA256SUMS** before publication.
-
-          [Changes since skip.19]($url/compare/v0.26.1-skip.19...$tag) · [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
-          EOF
-          {
-            echo
-            echo '### SHA-256'
-            echo '| File | SHA-256 |'
-            echo '| --- | --- |'
-            while read -r hash file; do
-              file="${file#\*}"
-              printf '| `%s` | `%s` |\n' "$file" "$hash"
-            done < SHA256SUMS
-          } >> notes.md
-          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube 0.26.1 - SkipTabs 20" --notes-file notes.md --draft
-          gh release edit "$tag" --draft=false
-          gh release view "$tag" --json assets,isDraft,body,url > published.json
-          python3 - "${files[@]}" <<'PY'
-          import json, sys
-          from pathlib import Path
-          release = json.loads(Path("published.json").read_text())
-          assert not release["isDraft"]
-          assert sorted(a["name"] for a in release["assets"]) == sorted(sys.argv[1:])
-          assert release["body"].strip() == Path("notes.md").read_text().strip()
-          for asset in release["assets"]:
-              print(asset["name"], asset["size"])
-          print(release["url"])
-          PY

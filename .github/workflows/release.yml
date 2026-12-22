@@ -1,415 +1,96 @@
-# This is a basic workflow that is manually triggered
-
-name: Upload Release
-
-# Controls when the action will run. Workflow runs when manually triggered using the UI
-# or API.
+name: Release SkipTabs
 on:
   workflow_dispatch:
     inputs:
-      releaseId:
-        type: string
+      version:
+        description: Enter the unpublished package.json version to publish
         required: true
-        description: Release ID
-
-cache-mode: none
+        type: string
+      notes:
+        description: Changes in this release
+        required: true
+        type: string
+concurrency: skiptabs-release
 permissions: {}
-
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  build:
-
+  packages:
+    if: github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/silenceskip.yml
+    with:
+      release: true
+      linux: deb AppImage rpm pacman
+      windows: portable zip 7z
+  publish:
+    needs: packages
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-
-    strategy:
-      matrix:
-        node-version: [24.x]
-        runtime:
-          - linux-x64
-          - linux-arm64
-          - win-x64
-          - win-arm64
-          # macOS builds share a runner due to GitHub macOS runner capacity constraints
-          - macos
-        include:
-        - runtime: linux-x64
-          os: ubuntu-latest
-          appimage-arch: amd64
-
-        - runtime: linux-arm64
-          os: ubuntu-latest
-          appimage-arch: arm64
-
-        - runtime: macos
-          os: macOS-latest
-
-        - runtime: win-x64
-          os: windows-latest
-
-        - runtime: win-arm64
-          os: windows-latest
-
-    runs-on: ${{ matrix.os }}
-
+      actions: read
+      attestations: read
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
-      with:
-        persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: packages
+      - name: Verify exact files and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd packages
+          version="$VERSION"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-skip\.[0-9]+$ ]]
+          sha256sum -c SHA256SUMS
+          tag="v$version"
+          base="FreeTube-${version/-skip./-SkipTabs-}"
+          files=("$base-amd64.deb" "$base-x86_64.AppImage" "$base-x86_64.rpm" "$base-x86_64.pkg.tar.xz" "$base-Portable-x64.exe" "$base-Portable-x64.zip" "$base-Portable-x64.7z" SHA256SUMS)
+          for file in "${files[@]}"; do
+            gh attestation verify "$file" --repo "$GH_REPO" --source-digest "$GITHUB_SHA" \
+              --source-ref refs/heads/main --signer-workflow "$GH_REPO/.github/workflows/silenceskip.yml"
+          done
+          url="$GITHUB_SERVER_URL/$GH_REPO"
+          cat > notes.md <<EOF
+          $NOTES
 
-    # Do not restore the pnpm cache, to avoid cache poisoning affecting releases
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce #v7.2.0
-      with:
-        node-version: ${{ matrix.node-version }}
-        package-manager-cache: false
+          ### Downloads
+          - Windows x64: launch the portable EXE or extract the entire ZIP or 7z archive.
+          - Linux x64: choose DEB, RPM, experimental Pacman or AppImage.
 
-    - name: Install pnpm
-      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 #v6.1.1
-      with:
-        version: 11
-        cache: false
+          ### Verification
+          Both Windows and Linux builds must pass test linting and the automated test suite before packaging. GitHub Actions verifies the build provenance of each package and **SHA256SUMS** before publication.
 
-    - run: pnpm install --frozen-lockfile
-      shell: bash
-    - run: pnpm run lint
-      shell: bash
-
-    - name: Get Version Number
-      id: getPackageInfo
-      shell: bash
-      run: |
-        jq --raw-output '"version=" + .version' package.json >> "$GITHUB_OUTPUT"
-
-    - name: Install libarchive-tools
-      if: startsWith(matrix.os, 'ubuntu')
-      shell: bash
-      run: |
-        sudo apt update
-        sudo apt -y install libarchive-tools
-
-    - name: Build x64 with Node.js ${{ matrix.node-version}}
-      if: contains(matrix.runtime, 'x64')
-      shell: bash
-      run: pnpm run build
-
-    - name: Build ARM64 with Node.js ${{ matrix.node-version}}
-      if: contains(matrix.runtime, 'arm64')
-      shell: bash
-      run: pnpm run build:arm64
-
-    - name: Add update information to AppImage
-      if: startsWith(matrix.os, 'ubuntu')
-      shell: bash
-      env:
-        VERSION: ${{ steps.getPackageInfo.outputs.version }}
-        APPIMAGE_ARCH: ${{ matrix.appimage-arch }}
-      run: |
-        update_info="gh-releases-zsync|FreeTubeApp|FreeTube|latest-all|freetube-*-${APPIMAGE_ARCH}.AppImage.zsync"
-
-        cd build
-
-        section_offset_hex="$(objdump --section-headers ./FreeTube-${VERSION}*.AppImage | awk '$2 == ".upd_info" { printf $6 }')"
-
-        script='const fd = fs.openSync(process.argv[3], "r+"); fs.writeSync(fd, process.argv[2], parseInt(process.argv[1], 16)); fs.closeSync(fd)'
-
-        node -e "$script" $section_offset_hex "$update_info" ./FreeTube-${VERSION}*.AppImage
-
-        zsyncmake -u "freetube-${VERSION}-beta-${APPIMAGE_ARCH}.AppImage" ./FreeTube-${VERSION}*.AppImage
-
-    - name: Upload Linux .zip x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-linux-x64-portable.zip
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}.zip
-        asset_content_type: application/zip
-
-    - name: Upload Linux .7z x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-linux-x64-portable.7z
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}.7z
-        asset_content_type: application/x-7z-compressed
-
-    - name: Upload Linux .zip ARM64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-linux-arm64-portable.zip
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64.zip
-        asset_content_type: application/zip
-
-    - name: Upload Linux .7z ARM64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-linux-arm64-portable.7z
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64.7z
-        asset_content_type: application/x-7z-compressed
-
-    - name: Upload Linux .deb x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube_${{ steps.getPackageInfo.outputs.version }}_beta_amd64.deb
-        asset_path: build/freetube_${{ steps.getPackageInfo.outputs.version }}_amd64.deb
-        asset_content_type: application/vnd.debian.binary-package
-
-    - name: Upload Linux .deb ARM64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube_${{ steps.getPackageInfo.outputs.version }}_beta_arm64.deb
-        asset_path: build/freetube_${{ steps.getPackageInfo.outputs.version }}_arm64.deb
-        asset_content_type: application/vnd.debian.binary-package
-
-    - name: Upload AppImage x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-amd64.AppImage
-        asset_path: build/FreeTube-${{ steps.getPackageInfo.outputs.version }}.AppImage
-        asset_content_type: application/vnd.appimage
-
-    - name: Upload AppImage .zsync x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-amd64.AppImage.zsync
-        asset_path: build/FreeTube-${{ steps.getPackageInfo.outputs.version }}.AppImage.zsync
-        asset_content_type: application/x-zsync
-
-    - name: Upload AppImage ARM64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-arm64.AppImage
-        asset_path: build/FreeTube-${{ steps.getPackageInfo.outputs.version }}-arm64.AppImage
-        asset_content_type: application/vnd.appimage
-
-    - name: Upload AppImage .zsync ARM64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-arm64.AppImage.zsync
-        asset_path: build/FreeTube-${{ steps.getPackageInfo.outputs.version }}-arm64.AppImage.zsync
-        asset_content_type: application/x-zsync
-
-    - name: Upload Linux .rpm x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta.amd64.rpm
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}.x86_64.rpm
-        asset_content_type: application/x-rpm
-
-    - name: Upload Linux .rpm ARM64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta.arm64.rpm
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}.aarch64.rpm
-        asset_content_type: application/x-rpm
-
-    - name: Upload Pacman .pacman x64 Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'ubuntu') && startsWith(matrix.runtime, 'linux-x64')
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-amd64.pacman
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}.pacman
-        asset_content_type: application/x-zstd-compressed-tar
-
-    - name: Upload Windows x64 .exe Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-setup-x64.exe
-        asset_path: build/freetube Setup ${{ steps.getPackageInfo.outputs.version }}.exe
-        asset_content_type: application/x-ms-dos-executable
-
-    - name: Upload Windows x64 portable Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-win-x64-portable.exe
-        asset_path: build/FreeTube ${{ steps.getPackageInfo.outputs.version }}.exe
-        asset_content_type: application/x-ms-dos-executable
-
-    - name: Upload Windows x64 .zip Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-win-x64-portable.zip
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}-win.zip
-        asset_content_type: application/zip
-
-    - name: Upload Windows x64 .7z Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-x64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-win-x64-portable.7z
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}-win.7z
-        asset_content_type: application/x-7z-compressed
-
-    - name: Upload Windows arm64 .exe Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-setup-arm64.exe
-        asset_path: build/freetube Setup ${{ steps.getPackageInfo.outputs.version }}.exe
-        asset_content_type: application/x-ms-dos-executable
-
-    - name: Upload Windows arm64 portable Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-win-arm64-portable.exe
-        asset_path: build/FreeTube ${{ steps.getPackageInfo.outputs.version }}.exe
-        asset_content_type: application/x-ms-dos-executable
-
-    - name: Upload Windows arm64 .zip Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-win-arm64-portable.zip
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64-win.zip
-        asset_content_type: application/zip
-
-    - name: Upload Windows arm64 .7z Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: startsWith(matrix.os, 'windows') && startsWith(matrix.runtime, 'win-arm64')
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-win-arm64-portable.7z
-        asset_path: build/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64-win.7z
-        asset_content_type: application/x-7z-compressed
-
-    - name: Upload Mac x64 .dmg Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: matrix.runtime == 'macos'
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-mac-x64.dmg
-        asset_path: build/x64/freetube-${{ steps.getPackageInfo.outputs.version }}.dmg
-        asset_content_type: application/x-apple-diskimage
-
-    - name: Upload Mac x64 .zip Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: matrix.runtime == 'macos'
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-mac-x64.zip
-        asset_path: build/x64/freetube-${{ steps.getPackageInfo.outputs.version }}-mac.zip
-        asset_content_type: application/zip
-
-    - name: Upload Mac x64 .7z Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: matrix.runtime == 'macos'
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-mac-x64.7z
-        asset_path: build/x64/freetube-${{ steps.getPackageInfo.outputs.version }}-mac.7z
-        asset_content_type: application/x-7z-compressed
-
-    - name: Upload Mac arm64 .dmg Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: matrix.runtime == 'macos'
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-mac-arm64.dmg
-        asset_path: build/arm64/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64.dmg
-        asset_content_type: application/x-apple-diskimage
-
-    - name: Upload Mac arm64 .zip Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: matrix.runtime == 'macos'
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-mac-arm64.zip
-        asset_path: build/arm64/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64-mac.zip
-        asset_content_type: application/x-apple-diskimage
-
-    - name: Upload Mac arm64 .7z Release
-      uses: actions/upload-release-asset@e8f9f06c4b078e705bd2ea027f0926603fc9b4d5 #v1.0.2
-      if: matrix.runtime == 'macos'
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: https://uploads.github.com/repos/FreeTubeApp/FreeTube/releases/${{ inputs.releaseId }}/assets{?name,label}
-        asset_name: freetube-${{ steps.getPackageInfo.outputs.version }}-beta-mac-arm64.7z
-        asset_path: build/arm64/freetube-${{ steps.getPackageInfo.outputs.version }}-arm64-mac.7z
-        asset_content_type: application/x-7z-compressed
+          [Source commit]($url/commit/$GITHUB_SHA) · [Build and provenance]($url/actions/runs/$GITHUB_RUN_ID) · [Verify downloads]($url/blob/$GITHUB_SHA/SECURITY.md#verify-a-candidate)
+          EOF
+          {
+            echo
+            echo '### SHA-256'
+            echo '| File | SHA-256 |'
+            echo '| --- | --- |'
+            while read -r hash file; do
+              file="${file#\*}"
+              printf '| `%s` | `%s` |\n' "$file" "$hash"
+            done < SHA256SUMS
+          } >> notes.md
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "FreeTube ${version%-skip.*} - SkipTabs ${version##*.}" --notes-file notes.md --draft
+          gh release edit "$tag" --draft=false
+          gh release view "$tag" --json assets,isDraft,body,url > published.json
+          python3 - "${files[@]}" <<'PY'
+          import json, sys
+          from pathlib import Path
+          release = json.loads(Path("published.json").read_text())
+          assert not release["isDraft"]
+          assert sorted(a["name"] for a in release["assets"]) == sorted(sys.argv[1:])
+          assert release["body"].strip() == Path("notes.md").read_text().strip()
+          for asset in release["assets"]:
+              print(asset["name"], asset["size"])
+          print(release["url"])
+          PY

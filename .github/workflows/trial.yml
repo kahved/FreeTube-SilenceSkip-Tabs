@@ -1,0 +1,17 @@
+name: Validate all package formats
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  packages:
+    if: github.event.before == '94cbe8dac2401f70a81a03fa7383fe647859f4b4' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/silenceskip.yml
+    with:
+      linux: deb AppImage rpm pacman
+      windows: portable zip 7z

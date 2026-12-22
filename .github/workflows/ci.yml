@@ -1,0 +1,30 @@
+name: SkipTabs CI
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+permissions:
+  contents: read
+concurrency:
+  group: skiptabs-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Lint test files
+        run: pnpm run lint:tests
+      - name: Run all tests
+        run: pnpm test
+      - run: pnpm run pack
