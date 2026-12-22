@@ -24,19 +24,26 @@
         <button
           class="tabName"
           :aria-pressed="tab.id === selected"
-          :title="label(tab)"
+          :title="tab.progress ? label(tab) + ' · ' + tab.progress.label : label(tab)"
           @click="run('select', tab)"
         >
-          <span
+          <span class="tabTitle">{{ label(tab) }}</span>
+          <svg
             v-if="tab.playing"
+            class="speaker"
             aria-hidden="true"
-          class="wave"
-          >▂▆▄▇▃</span>
-          {{ label(tab) }}
-          <span v-if="tab.progress" class="time">
-            {{ tab.progress.label }}
-            <span class="elapsed" :style="{ width: tab.progress.percent + '%' }" />
-          </span>
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+          >
+            <path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z" />
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 8q4 4 0 8M18 5q7 7 0 14" />
+          </svg>
+          <span
+            v-if="tab.progress"
+            class="elapsed"
+            :style="{ width: tab.progress.percent + '%' }"
+          />
         </button>
         <button
           :title="t('Tabs.Close') + ' (Ctrl+W)'"
