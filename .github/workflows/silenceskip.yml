@@ -135,9 +135,7 @@ jobs:
     needs: provenance
     if: >-
       github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-       (github.event_name == 'push' && github.event.before == 'a36c26f01a3506541752568ac862dc80ac140f98' &&
-        github.event.head_commit.message == 'Release SkipTabs 20 with local video savings and tab progress'))
+      github.event_name == 'workflow_dispatch' && inputs.publish
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -212,18 +210,3 @@ jobs:
               print(asset["name"], asset["size"])
           print(release["url"])
           PY
-
-      - name: Retire published SkipTabs releases before 17, keeping source tags
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.draft == false) | .tag_name' > tags.txt
-          while read -r tag; do
-            if [[ "$tag" =~ ^v0\.26\.1-skip\.([1-9]|1[0-6])$ ]]; then
-              echo "Removing release $tag"
-              gh release delete "$tag" --yes
-            fi
-          done < tags.txt
