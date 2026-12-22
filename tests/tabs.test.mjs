@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { playerControls } from '../src/renderer/components/FtShakaVideoPlayer/playerControls.js'
-import { current, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
+import { current, evictionCandidates, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
 
 test('two tabs at the same URL have independent navigation and scroll positions', () => {
   const one = makeTab('/watch/1')
@@ -60,7 +60,8 @@ test('reject malformed sessions, external links and excessive tab counts', () =>
   assert.equal(internalPath('//example.org'), false)
   assert.equal(internalPath('javascript:alert(1)'), false)
   assert.equal(restore('{', () => true).tabs.length, 0)
-  const pages = Array(50).fill({ path: '/history', time: -1 })
+  assert.equal(limit, 100)
+  const pages = Array(limit + 1).fill({ path: '/history', time: -1 })
   const { tabs } = restore(JSON.stringify({ pages }), () => true)
   assert.equal(tabs.length, limit)
   assert.equal(current(tabs[0]).time, 0)
@@ -99,3 +100,11 @@ test('rebuilding controls in one tab survives closing another player', () => {
   a.release()
   assert.ok(render(first) instanceof EmptyElement)
 })
+
+test('keep playback and the six most recent idle pages when 100 tabs are open', () => {
+  const background = Array.from({ length: 99 }, (_, i) => i)
+  const candidates = evictionCandidates(background.values(), id => id === 0 || id === 2)
+  assert.deepEqual(candidates, background.slice(1, -6).filter(id => id !== 2))
+  assert.deepEqual(evictionCandidates(background.slice(-6), () => false), [])
+})
+

@@ -3,7 +3,7 @@ import { createMemoryHistory, createRouter, useRouter } from 'vue-router'
 import store from '../store/index'
 import { translateWindowTitle } from '../helpers/strings'
 import { showToast } from '../helpers/utils'
-import { current, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from './session'
+import { current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from './session'
 import { tabHistory } from './navigation'
 
 const sessionKey = 'ft.openTabs.v1'
@@ -57,7 +57,7 @@ export function useWorkspace(t) {
       if (!remember.value) {
         localStorage.removeItem(sessionKey)
       } else if (saveWindow && tabs.length) {
-        tabs.forEach(checkpoint)
+        mounted.value.forEach(checkpoint)
         const pages = tabs.map(tab => {
           const { path, time, y } = current(tab)
           return { path, time, y }
@@ -163,7 +163,6 @@ export function useWorkspace(t) {
       replacing = false
       if (to.path !== from.path) tab.manualStart = false
       if (tab === active.value) {
-        pauseOthers(tab)
         mirror(tab)
       }
     })
@@ -185,8 +184,8 @@ export function useWorkspace(t) {
   }
 
   async function release(tab) {
-    clearTimeout(timers.get(tab.id))
-    timers.delete(tab.id)
+    clearTimeout(timers.get(tab))
+    timers.delete(tab)
     if (!tab.router) return
     checkpoint(tab)
     // Navigate away before unmount to await Watch.beforeRouteLeave / Shaka.destroy.
@@ -199,18 +198,29 @@ export function useWorkspace(t) {
     await nextTick()
   }
 
+  function protectedTab(tab) {
+    const media = video(tab)
+    return tab === active.value || (media && (!media.paused || media === document.pictureInPictureElement))
+  }
+
+  async function trimBackground() {
+    for (const tab of evictionCandidates(timers.keys(), protectedTab)) {
+      if (!protectedTab(tab)) await release(tab)
+    }
+  }
+
   function idle(tab) {
-    clearTimeout(timers.get(tab.id))
-    timers.set(tab.id, setTimeout(() => queue(async () => {
+    clearTimeout(timers.get(tab))
+    timers.set(tab, setTimeout(() => queue(async () => {
       if (tab === active.value || !tabs.includes(tab)) return
-      if (tab.playing && video(tab)?.paused === false) idle(tab)
+      if (protectedTab(tab)) idle(tab)
       else await release(tab)
     }), idleMs))
   }
 
   function pauseOthers(tab) {
     if (!current(tab).path.startsWith('/watch/')) return
-    for (const other of tabs) {
+    for (const other of mounted.value) {
       if (other === tab) continue
       const media = video(other)
       if (media && !media.paused) {
@@ -222,9 +232,15 @@ export function useWorkspace(t) {
   function mediaEvent(event) {
     const tab = tabs.find(t => t.id === event.target.closest('[data-tab-pane]')?.id)
     if (!tab || !event.target.matches('video.player')) return
-    tab.playing = event.type === 'play'
-    if (!tab.playing) return
-    if (tab !== active.value && current(active.value).path.startsWith('/watch/')) {
+    tab.playing = !event.target.paused
+    if (!tab.playing) {
+      if (tab !== active.value && tab.router && timers.has(tab)) {
+        idle(tab)
+        queue(trimBackground)
+      }
+      return
+    }
+    if (tab !== active.value && active.value && video(active.value)?.paused === false) {
       event.target.pause()
       return
     }
@@ -238,15 +254,15 @@ export function useWorkspace(t) {
       checkpoint(old)
       idle(old)
     }
-    clearTimeout(timers.get(tab.id))
-    timers.delete(tab.id)
-    pauseOthers(tab)
+    clearTimeout(timers.get(tab))
+    timers.delete(tab)
     selected.value = tab.id
     if (!tab.router) {
       tab.manualStart = !fresh
       await mount(tab)
     }
     await mirror(tab)
+    queue(trimBackground)
   }
 
   async function add(path = home, background = false, title = '', existing) {
@@ -426,3 +442,4 @@ export function useWorkspace(t) {
   })
   return { tabs, mounted, selected, label, run, mediaEvent, titleFor }
 }
+

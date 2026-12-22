@@ -1299,4 +1299,5 @@ Tabs:
   Close Others: Close other tabs
   Close Right: Close tabs to the right
   Reopen: Reopen closed tab
-  Limit: Tab limit reached (20)
+  Limit: Tab limit reached (100)
+

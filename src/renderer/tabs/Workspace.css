@@ -1,5 +1,5 @@
 :global(.app > .flexBox:has(.tabDock)) {
-  --tab-height: 54px;
+  --tab-height: 48px;
   --tabs-bottom: calc(60px + var(--tab-height));
 
   padding-block-start: var(--tab-height);
@@ -53,7 +53,7 @@
   display: flex;
   flex: 0 1 clamp(210px, 22vw, 250px);
   min-inline-size: 160px;
-  block-size: 54px;
+  block-size: var(--tab-height);
   box-sizing: border-box;
   border-inline-end: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
   background: color-mix(in srgb, var(--card-bg-color) 48%, transparent);
@@ -76,6 +76,7 @@
   gap: 6px;
   flex: 1;
   min-inline-size: 0;
+  font-size: 12.6px;
   text-align: start;
 }
 
@@ -226,3 +227,4 @@
     scroll-margin-block-start: calc(var(--tabs-bottom) + 10px);
   }
 }
+
