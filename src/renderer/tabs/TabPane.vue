@@ -8,10 +8,12 @@ import { routeLocationKey, routerKey, routerViewLocationKey } from 'vue-router'
 
 const props = defineProps({
   router: { type: Object, required: true },
+  manualStart: Boolean,
   active: Boolean
 })
 const emit = defineEmits(['title'])
 provide('tabTitle', title => emit('title', title))
+provide('tabManualStart', computed(() => props.manualStart))
 provide('tabActive', computed(() => props.active))
 
 // Give descendants the same reactive route shape Vue Router installs at app level.

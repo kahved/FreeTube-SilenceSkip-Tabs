@@ -11,7 +11,7 @@ Browse in **[Tabs](#tabs-experimental)** while a video plays, and use **[Silence
 
 ![Tab bar illustration showing audio playing in a background tab, an active search tab and the new tab button](docs/tabs.svg)
 
-Keep a video playing in one tab while you search or browse a channel in another. Starting a second video pauses the first. Each tab has its own navigation history.
+Keep a video playing in one tab while you search or browse a channel in another. Switching to another video pauses the first. Returning to a paused tab keeps it paused until you press Play. Each tab has its own navigation history.
 
 | Action | Mouse or keyboard |
 | --- | --- |
@@ -52,47 +52,47 @@ With watch history enabled, SkipTabs stores time saved for up to 99,000 videos l
 ### Tabs and SilenceSkip file map
 
 <details>
-<summary><strong>59 files</strong> · 35 added · 24 modified</summary>
+<summary><strong>📂 Click to show or hide all 61 files · 🔵 36 added · 🟧 25 modified</strong></summary>
 
 Compared with [FreeTube at `3aa69f1`](https://github.com/FreeTubeApp/FreeTube/tree/3aa69f164441bb432d7410b0e27b81e2119bb0ac). Unchanged files are omitted.
 
 🔵 **Added** · 🟧 **Modified**
 
-Expand a folder and select a filename to view its source on `main`. **Diff** shows how a modified file differs from FreeTube. [View all changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main).
+Select a filename to view its source on `main`. **Diff** shows how a modified file differs from FreeTube. [View all changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main).
 
 <ul>
-<li><details><summary><strong>.github/workflows/</strong> (2)</summary>
+<li><strong>.github/workflows/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/silenceskip.yml"><code>silenceskip.yml</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/upstream-check.yml"><code>upstream-check.yml</code></a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>_scripts/</strong> (3)</summary>
+</li>
+<li><strong>_scripts/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/build-silenceskip.mjs"><code>build-silenceskip.mjs</code></a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/ebuilder.config.mjs"><code>ebuilder.config.mjs</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-53bf028a60ad88cf600094808de277ef11cac5661f936fbab0590b6c1544d8df">Diff</a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/upstream-check.mjs"><code>upstream-check.mjs</code></a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>docs/</strong> (3)</summary>
+</li>
+<li><strong>docs/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/silence-player.png"><code>silence-player.png</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/silence-skip.svg"><code>silence-skip.svg</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/tabs.svg"><code>tabs.svg</code></a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>src/</strong> (33)</summary>
+</li>
+<li><strong>src/</strong>
 <ul>
-<li><details><summary><strong>main/</strong> (1)</summary>
+<li><strong>main/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/main/index.js"><code>index.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-f4ca67281c6be819c2166841d7631ffd5316d4c3a3b40e01a512c4113a537b2c">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>renderer/</strong> (32)</summary>
+</li>
+<li><strong>renderer/</strong>
 <ul>
-<li><details><summary><strong>components/</strong> (8)</summary>
+<li><strong>components/</strong>
 <ul>
-<li><details><summary><strong>FtShakaVideoPlayer/</strong> (7)</summary>
+<li><strong>FtShakaVideoPlayer/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/playerControls.js"><code>playerControls.js</code></a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.css"><code>FtShakaVideoPlayer.css</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-e777e01816436c2d6b3db13f462968037dc25fc9eda34ed3ab6af66d01fbe487">Diff</a></li>
@@ -102,27 +102,27 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/SilenceMenu.css"><code>SilenceMenu.css</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/SilenceMenu.vue"><code>SilenceMenu.vue</code></a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>TopNav/</strong> (1)</summary>
+</li>
+<li><strong>TopNav/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/TopNav/TopNav.vue"><code>TopNav.vue</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-6a950248a3dd1d354d7388d5071f93419f6a3f9420e2b8dbb9fcfba79e72938d">Diff</a></li>
 </ul>
-</details></li>
+</li>
 </ul>
-</details></li>
-<li><details><summary><strong>helpers/</strong> (12)</summary>
+</li>
+<li><strong>helpers/</strong>
 <ul>
-<li><details><summary><strong>api/</strong> (1)</summary>
+<li><strong>api/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/api/local.js"><code>local.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-1aca19457989280a5e13502e407ffcdf56d19e2f218256e5ab0c7487d5a73f39">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>player/</strong> (1)</summary>
+</li>
+<li><strong>player/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/player/utils.js"><code>utils.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-d0581b34e6c8a2346dee760597f6b637c9c264209e63665156e4479336e81a3d">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>silence/</strong> (10)</summary>
+</li>
+<li><strong>silence/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/aac.js"><code>aac.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/buffer.js"><code>buffer.js</code></a></li>
@@ -136,15 +136,16 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/track.js"><code>track.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/worker.js"><code>worker.js</code></a></li>
 </ul>
-</details></li>
+</li>
 </ul>
-</details></li>
-<li><details><summary><strong>store/modules/</strong> (1)</summary>
+</li>
+<li><strong>store/modules/</strong>
 <ul>
+<li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/store/modules/history.js"><code>history.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-3bf44562186df289c5d2669c4ba4f7cba4a1284abcb8d3ccd81094637a47d571">Diff</a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/store/modules/settings.js"><code>settings.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-ef55248451a73d0a2680edeb9d5bbd8a6d0a3deaa89406c100d29fef7a45e497">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>tabs/</strong> (6)</summary>
+</li>
+<li><strong>tabs/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/TabPane.vue"><code>TabPane.vue</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/Workspace.css"><code>Workspace.css</code></a></li>
@@ -153,33 +154,33 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/session.js"><code>session.js</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/workspace.js"><code>workspace.js</code></a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>views/</strong> (3)</summary>
+</li>
+<li><strong>views/</strong>
 <ul>
-<li><details><summary><strong>About/</strong> (1)</summary>
+<li><strong>About/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/About/About.vue"><code>About.vue</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-9c4eaa0c7dbd86efdb4cf53bc82be3946b27ea7abb95593f5ddb2869f760b34d">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>Settings/</strong> (1)</summary>
+</li>
+<li><strong>Settings/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Settings/Settings.vue"><code>Settings.vue</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-6782f8d5850ed5cb466383517b9a2c7c77734345658106eb79bc72b7566276b6">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>Watch/</strong> (1)</summary>
+</li>
+<li><strong>Watch/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Watch/Watch.js"><code>Watch.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-74bc367e2058e8d53834d9259bb5ac7d1daa4a57f30e9a3e465d0e31855dba7e">Diff</a></li>
 </ul>
-</details></li>
+</li>
 </ul>
-</details></li>
+</li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/App.vue"><code>App.vue</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-ced5b2ce0d644f14fe87ef3e1da631789e049b0d092e6c7343ab1dbc6386ed48">Diff</a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/main.js"><code>main.js</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-43327789717151c5eebf012234fc09eb7ebc33e2f54128b1e0029d465d35a58f">Diff</a></li>
 </ul>
-</details></li>
+</li>
 </ul>
-</details></li>
-<li><details><summary><strong>static/locales/</strong> (8)</summary>
+</li>
+<li><strong>static/locales/</strong>
 <ul>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/en-US.yaml"><code>en-US.yaml</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-4eaadcc25bfbd7ab1ba912e36d5e1bcbab346cab59546a970df7546d5fb7a145">Diff</a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/de-DE.yaml"><code>de-DE.yaml</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-1fc603cab2f6b35876734bb7b41deda0460547880ddd454209fd2a8d9b51c0dd">Diff</a></li>
@@ -190,15 +191,15 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/it.yaml"><code>it.yaml</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-3c78cb183ee8bb5195c6e740376db670c97fc197a129027c3bba935987e0847a">Diff</a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/tr.yaml"><code>tr.yaml</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-fec1e36675244df55633b06011a7f901117cfebe9d526707583f9e2352a6f376">Diff</a></li>
 </ul>
-</details></li>
-<li><details><summary><strong>tests/</strong> (4)</summary>
+</li>
+<li><strong>tests/</strong>
 <ul>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/release.test.mjs"><code>release.test.mjs</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/silence.test.mjs"><code>silence.test.mjs</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/tabs.test.mjs"><code>tabs.test.mjs</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/upstream-check.test.mjs"><code>upstream-check.test.mjs</code></a></li>
 </ul>
-</details></li>
+</li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/BUILD.md"><code>BUILD.md</code></a></li>
 <li>🔵 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a></li>
 <li>🟧 <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/README.md"><code>README.md</code></a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">Diff</a></li>
@@ -215,8 +216,8 @@ Expand a folder and select a filename to view its source on `main`. **Diff** sho
 
 | I want to… | Where to start | Output |
 | --- | --- | --- |
-| Build on Windows x64 | [Windows setup](BUILD.md#windows) | Portable ZIP |
-| Build on Linux x64 | [Linux setup](BUILD.md#linux) | AppImage and DEB |
+| Build on Windows x64 | [Build locally](BUILD.md#build-locally) | Portable ZIP |
+| Build on Linux x64 | [Build locally](BUILD.md#build-locally) | AppImage and DEB |
 | Build both from any computer | [GitHub Actions](BUILD.md#github-actions) | All three packages |
 
 Already have Git, Node.js 24.23.0 and pnpm 11.29.1 installed? Run these commands in PowerShell or a Linux terminal.
@@ -404,4 +405,4 @@ FreeTube is Free Software: You can use, study share and improve it at your
 will. Specifically you can redistribute and/or modify it under the terms of the
 [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html) as
 published by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.  
+(at your option) any later version.

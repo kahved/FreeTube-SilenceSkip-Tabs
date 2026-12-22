@@ -161,7 +161,7 @@ export function useWorkspace(t) {
         }
       }
       replacing = false
-      tab.resume = false
+      if (to.path !== from.path) tab.manualStart = false
       if (tab === active.value) {
         pauseOthers(tab)
         mirror(tab)
@@ -214,7 +214,6 @@ export function useWorkspace(t) {
       if (other === tab) continue
       const media = video(other)
       if (media && !media.paused) {
-        other.resume = true
         media.pause()
       }
     }
@@ -232,7 +231,7 @@ export function useWorkspace(t) {
     pauseOthers(tab)
   }
 
-  async function select(tab) {
+  async function select(tab, fresh = false) {
     if (!tabs.includes(tab) || active.value === tab) return
     const old = active.value
     if (old) {
@@ -243,12 +242,11 @@ export function useWorkspace(t) {
     timers.delete(tab.id)
     pauseOthers(tab)
     selected.value = tab.id
-    if (!tab.router) await mount(tab)
-    await mirror(tab)
-    if (tab.resume) {
-      tab.resume = false
-      video(tab)?.play().catch(() => {})
+    if (!tab.router) {
+      tab.manualStart = !fresh
+      await mount(tab)
     }
+    await mirror(tab)
   }
 
   async function add(path = home, background = false, title = '', existing) {
@@ -258,7 +256,7 @@ export function useWorkspace(t) {
     }
     if (!valid(path)) return
     tabs.push(existing ?? makeTab(path, title || hintedTitle(path)))
-    if (!background) await select(tabs.at(-1))
+    if (!background) await select(tabs.at(-1), !existing)
     scheduleSave()
   }
 

@@ -83,6 +83,7 @@
   >
     <TabPane
       :router="tab.router"
+      :manual-start="tab.manualStart"
       :active="tab.id === selected"
       @title="titleFor(tab, $event)"
     />

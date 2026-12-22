@@ -392,9 +392,9 @@ const playerDimensions = computed(() => ({
 
 // #region settings
 
-/** @type {import('vue').ComputedRef<boolean>} */
+const manualStart = inject('tabManualStart', ref(false))
 const autoplayVideos = computed(() => {
-  return store.getters.getAutoplayVideos
+  return !manualStart.value && store.getters.getAutoplayVideos
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */

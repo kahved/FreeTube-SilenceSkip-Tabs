@@ -34,13 +34,14 @@
     :aria-label="title"
     @keydown.stop="handleKey"
     @pointerdown.stop
+    @mousedown.stop
     @click.stop
     @dblclick.stop
     @wheel.stop
   >
     <div class="silenceScroll" @mousedown="!historyOpen && !store.getters.getSkipSilence && $event.preventDefault()">
       <div v-if="historyOpen">
-        <button type="button" class="gear" @click="historyOpen = false">← {{ labels[0] }}</button>
+        <button type="button" class="gear" @click="history">← {{ labels[0] }}</button>
         <button type="button" class="switchRow" role="switch" :aria-checked="sync" @click="toggleSync">{{ labels[1] }}</button>
         <div class="savings">{{ labels[2] }} <b>{{ count }}</b></div>
         <div class="savings">{{ t('Settings.Player Settings.Saved Total') }} <b>{{ formatSaved(saved.total) }}</b></div>
@@ -163,7 +164,10 @@ const failed = ref(false)
 const sync = ref(linked())
 async function history() {
   historyOpen.value = !historyOpen.value
-  if (!historyOpen.value) return
+  if (!historyOpen.value) {
+    nextTick(() => enable.value?.focus({ preventScroll: true }))
+    return
+  }
   sync.value = linked()
   failed.value = false
   try { count.value = await countSavings() } catch { failed.value = true }
@@ -209,11 +213,15 @@ function close() {
   open.value = false
   emit('visibility', false)
   document.removeEventListener('pointerdown', outside, true)
-  document.removeEventListener('focusin', outside, true)
+  document.removeEventListener('keyup', tabExit, true)
+}
+
+function tabExit(event) {
+  if (event.key === 'Tab') outside(event)
 }
 
 function outside(event) {
-  if (!panel.value?.contains(event.target) && !props.host.contains(event.target)) {
+  if (!event.composedPath().includes(panel.value) && !event.composedPath().includes(props.host)) {
     close()
   }
 }
@@ -237,7 +245,7 @@ function toggle() {
   open.value = true
   emit('visibility', true)
   document.addEventListener('pointerdown', outside, true)
-  document.addEventListener('focusin', outside, true)
+  document.addEventListener('keyup', tabExit, true)
   nextTick(() => {
     if (panel.value) {
       panelObserver.observe(panel.value)

@@ -2,70 +2,18 @@
 
 A build turns source code into files you can run or install. If you only want the app, [download a release](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest).
 
-**Choose one route.** A local build uses your current operating system. GitHub Actions uses two remote computers to build both platforms.
-
-| Where you build | What you get |
-| --- | --- |
-| [Windows x64](#windows) | Portable ZIP for Windows |
-| [Linux x64](#linux) | AppImage and Debian package for Linux |
-| [GitHub Actions](#github-actions) | Windows ZIP, Linux AppImage and DEB |
-
-SkipTabs targets x64 Intel and AMD computers. There is no SkipTabs macOS or ARM package. You can use Actions from a Mac to build the Windows and Linux packages.
-
-## Windows
-
-1. Install [Git for Windows](https://git-scm.com/download/win) and [Node.js 24.23.0 for Windows x64](https://nodejs.org/dist/v24.23.0/node-v24.23.0-x64.msi). Keep npm enabled in the Node.js installer.
-2. Open a new **Command Prompt** (search for `cmd` in Start). Run the following line to install pnpm, the tool that downloads project dependencies.
-
-```bat
-npm install --global pnpm@11.29.1
-```
-
-3. Continue to [Build locally](#build-locally) in the same window.
-
-## Linux
-
-On Debian or Ubuntu, open Terminal and install Git and packaging tools. These two commands require administrator access.
-
-```sh
-sudo apt update
-sudo apt install git build-essential python3 curl xz-utils
-```
-
-Install [Node.js 24.23.0](https://nodejs.org/dist/v24.23.0/) with npm. If you already use nvm, run `nvm install 24.23.0` and then `nvm use 24.23.0`. Otherwise, you can install the official Linux x64 archive in your home directory with the following commands. Run them one at a time.
-
-```sh
-mkdir -p "$HOME/skiptabs-tools"
-cd "$HOME/skiptabs-tools"
-curl -fLO https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz
-curl -fLO https://nodejs.org/dist/v24.23.0/SHASUMS256.txt
-grep '  node-v24.23.0-linux-x64.tar.xz$' SHASUMS256.txt | sha256sum -c -
-```
-
-Continue only if the check prints `OK`.
-
-```sh
-tar -xf node-v24.23.0-linux-x64.tar.xz
-export PATH="$HOME/skiptabs-tools/node-v24.23.0-linux-x64/bin:$PATH"
-cd "$HOME"
-```
-
-The PATH change lasts for this terminal session. Repeat the export line if you open another terminal. With either Node.js installation method, install pnpm as your regular user.
-
-```sh
-npm install --global pnpm@11.29.1
-```
-
 ## Build locally
 
-**1. Check your tools.** Run each line separately. Expect a Git version, `v24.23.0`, `11.29.1` and either `win32 x64` or `linux x64`. If you see a different platform or architecture, use [GitHub Actions](#github-actions).
+Build on the system you want to use. To produce both platforms in one run, use [GitHub Actions](#github-actions).
 
-```sh
-git --version
-node --version
-pnpm --version
-node -p "process.platform + ' ' + process.arch"
-```
+**1. Check the requirements.** Both platforms need [Git](https://git-scm.com/downloads), [Node.js 24.23.0](https://nodejs.org/dist/v24.23.0/) with npm, and pnpm 11.29.1.
+
+| Platform | Additional requirements | Output |
+| --- | --- | --- |
+| Windows x64 | None | Portable ZIP |
+| Linux x64 (Debian / Ubuntu) | `build-essential`, `python3` | AppImage and DEB |
+
+Open Command Prompt on Windows or Terminal on Linux. If pnpm is missing, run `npm install --global pnpm@11.29.1` once.
 
 **2. Download the source.** Open a terminal in a writable folder where you want the project. If you already cloned it, open the existing project folder instead.
 
@@ -74,7 +22,7 @@ git clone https://github.com/kahved/FreeTube-SilenceSkip-Tabs.git
 cd FreeTube-SilenceSkip-Tabs
 ```
 
-This gets the latest code on main. For a published version, see [Older releases](#older-releases) before continuing.
+This gets the latest code on main. For a published version, see [Build a specific release](#build-a-specific-release) before continuing.
 
 **3. Install dependencies.** This downloads the versions recorded in `pnpm-lock.yaml` without rewriting it. Stay in the project folder. The first build also needs an internet connection.
 
@@ -88,7 +36,7 @@ pnpm install --frozen-lockfile
 pnpm run build:skiptabs
 ```
 
-`pnpm run` looks up a named script in [package.json](package.json). `build:skiptabs` is the name we chose. It bundles FreeTube and runs [the SkipTabs packager](_scripts/build-silenceskip.mjs). You do not need to choose a platform or run a separate packaging command. The upstream `pnpm run build` has different targets.
+This runs the SkipTabs packaging script from [package.json](package.json) for your operating system.
 
 **5. Open the build folder.** Look inside `FreeTube-SilenceSkip-Tabs/build/`. The version numbers in filenames vary.
 
@@ -139,7 +87,7 @@ To return to current development, run `git switch main` and repeat steps 3 and 4
 
 | Symptom | What to check |
 | --- | --- |
-| A command is missing | Reopen the terminal and repeat step 1. On Linux restore the PATH line if you used the archive. |
+| A command is missing | Run `git --version`, `node --version` and `pnpm --version`. Install missing tools from step 1 and reopen the terminal. |
 | PowerShell blocks a script | Open Command Prompt and run the commands there. |
 | No package.json or missing script | Check your folder and tag. Run `pnpm run` to list available scripts. |
 | Lockfile mismatch | Check that package.json and pnpm-lock.yaml come from the same commit. Keep the frozen lockfile check enabled. |
