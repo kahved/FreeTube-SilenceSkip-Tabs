@@ -241,7 +241,7 @@ test('graph bars retain peaks while the current meter follows the last sample', 
   assert.equal(frame.levels[60], null)
 })
 
-test('180 seconds of prefetch cannot evict the upcoming eight seconds', t => {
+function mockAudioWorker (t) {
   const previous = globalThis.Worker
   t.after(() => {
     if (previous) {
@@ -262,6 +262,39 @@ test('180 seconds of prefetch cannot evict the upcoming eight seconds', t => {
 
     terminate () {}
   }
+  return jobs
+}
+
+test('returning to an audio track restores evicted frames from cached segments', t => {
+  const jobs = mockAudioWorker(t)
+  const cache = []
+  const timeline = createTimeline()
+  const video = { paused: true, currentTime: 8 }
+  let track = 1
+  const controller = createSilenceSkip(video, () => track, () => false, {}, undefined, timeline, cache)
+  t.after(() => controller.stop())
+  for (const id of [1, 2, 3, 4]) {
+    const stream = { id, type: 'audio', mimeType: 'audio/webm', codecs: 'opus' }
+    for (let start = 0; start < 18; start += 2) {
+      cacheAudio(cache, new ArrayBuffer(32), stream, {
+        getStartTime: () => start, getEndTime: () => start + 2
+      }, video.currentTime)
+    }
+  }
+  controller.start()
+  for (track of [1, 2, 3, 4, 1]) {
+    controller.pump()
+    while (jobs.length) {
+      jobs.shift()()
+    }
+    assert.deepEqual(timeline.read(8, track).levels.slice(60), Array(60).fill(-20))
+    controller.pump()
+    assert.equal(jobs.length, 0)
+  }
+})
+
+test('180 seconds of prefetch cannot evict the upcoming eight seconds', t => {
+  const jobs = mockAudioWorker(t)
   const cache = []
   const stream = { id: 1, type: 'audio', mimeType: 'audio/webm', codecs: 'opus' }
   const timeline = createTimeline()

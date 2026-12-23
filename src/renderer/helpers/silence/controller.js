@@ -68,6 +68,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     previousTime = undefined
   }
   let submitted = new WeakSet()
+  let submittedTrack
   function seeking() {
     previousTime = undefined
     cancelRestore()
@@ -84,6 +85,11 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     }
     const now = video.currentTime
     const id = activeId()
+    // Other tracks can evict decoded frames while compressed segments remain.
+    if (id !== submittedTrack) {
+      submittedTrack = id
+      submitted = new WeakSet()
+    }
     for (const item of cache) {
       if (pending >= 4) {
         break
