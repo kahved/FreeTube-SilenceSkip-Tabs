@@ -106,7 +106,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, 'deb')
         with:
           name: packages-linux-x64-deb
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -116,7 +116,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, 'AppImage')
         with:
           name: packages-linux-x64-appimage
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -126,7 +126,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, 'rpm')
         with:
           name: packages-linux-x64-rpm
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -136,7 +136,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, 'pacman')
         with:
           name: packages-linux-x64-pacman
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -146,7 +146,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, 'portable')
         with:
           name: packages-windows-x64-portable
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -156,7 +156,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, 'zip')
         with:
           name: packages-windows-x64-zip
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -166,7 +166,7 @@ jobs:
         if: contains(env.SKIPTABS_TARGETS, '7z')
         with:
           name: packages-windows-x64-7z
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
@@ -196,7 +196,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: packages-checksums
-          retention-days: ${{ inputs.release && 7 || 3 }}
+          retention-days: 7
           path: packages/SHA256SUMS
           if-no-files-found: error
       - id: provenance

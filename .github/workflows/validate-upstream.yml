@@ -1,0 +1,42 @@
+name: Validate FreeTube candidate
+run-name: Validate ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Also build DEB and Windows ZIP for manual review
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  inspect:
+    if: github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && startsWith(github.ref, 'refs/heads/candidate/sync-')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      packages: ${{ steps.scope.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: scope
+        run: node _scripts/upstream-sync.mjs inspect
+  validate:
+    needs: inspect
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+  packages:
+    needs: [inspect, validate]
+    if: inputs.packages || needs.inspect.outputs.packages == 'true'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/skiptabs-build.yml
+    with:
+      deb: true
+      zip: true

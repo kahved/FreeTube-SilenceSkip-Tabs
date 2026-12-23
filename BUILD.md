@@ -62,7 +62,7 @@ Use this route to build both platforms without installing development tools.
 2. Open **Actions** in your own repository. Enable workflows if prompted.
 3. Select **Build SkipTabs** and click **Run workflow** on **main**. DEB is selected by default. Clear it if you only want another format.
 4. Check one or more packages and start the run. Only selected platforms build. Each platform compiles once.
-5. Open the completed run and download the artifact for your format within three days. Extract the outer GitHub ZIP to find the package and its SHA-256 file.
+5. Open the completed run and download the artifact for your format within seven days. Extract the outer GitHub ZIP to find the package and its SHA-256 file.
 
 | Selection | What to do after extraction |
 | --- | --- |
@@ -115,3 +115,11 @@ To return to current development, run `git switch main` and repeat steps 3 and 4
 | Lockfile mismatch | Check that package.json and pnpm-lock.yaml come from the same commit. Keep the frozen lockfile check enabled. |
 | No Windows file on Linux or vice versa | Local packaging targets one operating system. Use Actions for both. |
 | The download contains another ZIP | The outer ZIP is the Actions artifact. Extract both layers before launching the Windows app. |
+
+## Testing upstream changes
+
+**Observe FreeTube development** runs daily at 05:37 UTC in the maintainer repository. Each new tip starts a 72-hour wait recorded on `upstream-observations`. The newest eligible tip merges into a separate `candidate/sync-*` branch. Conflicts and changes to workflow definitions require manual review.
+
+**Validate FreeTube candidate** checks that branch with CI. Numbered releases and likely security or playback changes also trigger DEB and Windows portable ZIP builds. Classification uses tags, file paths and code changes. Review the comparison for missed changes. To request packages manually, run validation again on the candidate branch with the package option selected.
+
+After testing, the repository owner can run **Approve FreeTube candidate** on main with the full candidate SHA and successful validation run ID. A changed main or candidate requires fresh validation. Publishing a release remains a separate manual action.

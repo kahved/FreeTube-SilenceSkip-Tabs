@@ -1,5 +1,11 @@
 name: Build SkipTabs
 on:
+  workflow_call:
+    inputs:
+      deb:
+        type: boolean
+      zip:
+        type: boolean
   workflow_dispatch:
     inputs:
       deb:

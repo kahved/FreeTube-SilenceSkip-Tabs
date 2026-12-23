@@ -1,0 +1,29 @@
+name: Observe FreeTube development
+on:
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: skiptabs-observe
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - run: node --test tests/upstream-sync.test.mjs
+      - name: Record tip and prepare eligible candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node _scripts/upstream-sync.mjs prepare
