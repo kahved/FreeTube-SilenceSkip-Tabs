@@ -2845,6 +2845,9 @@ onMounted(async () => {
 
   if (process.env.SUPPORTS_LOCAL_API) {
     player.getNetworkingEngine().registerRequestFilter(requestFilter)
+    if (sabrStream) {
+      player.getNetworkingEngine().registerRequestFilter(sabrStream.requestFilter)
+    }
     player.getNetworkingEngine().registerResponseFilter(responseFilter)
   }
 

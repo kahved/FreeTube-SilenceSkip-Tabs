@@ -15,10 +15,13 @@ import {
 } from 'googlevideo/protos'
 import shaka from 'shaka-player'
 
+import { createSabrRouter } from './sabrRouter.js'
 import { deepCopy } from '../utils'
 
 const AbortableOperation = shaka.util.AbortableOperation
 const ShakaError = shaka.util.Error
+const sabrRouter = createSabrRouter(() => AbortableOperation.aborted())
+shaka.net.NetworkingEngine.registerScheme('sabr', sabrRouter.dispatch)
 
 /**
  * @typedef OperationInputs
@@ -76,6 +79,7 @@ const ShakaError = shaka.util.Error
  * @type {object}
  * @property {(cb: ({backoffMs: number}) => void) => void} onBackoffRequested
  * @property {(cb: () => void) => void} onReloadOnce
+ * @property {shaka.extern.RequestFilter} requestFilter
  * @property {() => void | undefined} cleanup
  */
 
@@ -699,7 +703,7 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
     requestNumber: 0,
   }
 
-  shaka.net.NetworkingEngine.registerScheme('sabr', (uri, request, requestType, _progressUpdated, headersReceived, _config) => {
+  const requestFilter = sabrRouter.filterFor((uri, request, requestType, _progressUpdated, headersReceived, _config) => {
     // lazily fetch it as the variable is only set after setupSabrScheme is called
     // but it will definitely exist when we receive a request here.
     const player = getPlayer()
@@ -908,7 +912,6 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
   })
 
   const cleanup = () => {
-    shaka.net.NetworkingEngine.unregisterScheme('sabr')
     initDataCache.clear()
   }
 
@@ -919,6 +922,7 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
     onReloadOnce(callback) {
       eventEmitter.once('reload', callback)
     },
+    requestFilter,
     cleanup,
   }
 }
