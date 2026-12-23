@@ -9,7 +9,7 @@ Browse in **[Tabs](#tabs-experimental)** while a video plays, and use **[Silence
 
 ### Tabs (experimental)
 
-![Tab bar illustration showing audio playing in a background tab, an active search tab and the new tab button](docs/tabs.svg)
+![FreeTube tab bar showing playback progress for Sound waves in the background, the selected Settings tab, and the new tab button](docs/tabs.png)
 
 Keep a video playing in one tab while you search or browse a channel in another. Starting playback in another tab pauses the first. Returning to a paused tab keeps it paused until you press Play. Each tab has its own navigation history.
 
@@ -34,7 +34,7 @@ When watch and search history are both enabled, the app saves open page addresse
 
 ### SilenceSkip
 
-![Example video in Shaka Player with the SilenceSkip toolbar button, audio graph, threshold, minimum duration, speed and jump controls](docs/silence-player.png)
+![SilenceSkip panel open over a sample video, showing time saved, the audio graph, Auto threshold, speed and the Skip silence switch](docs/silence-player.png)
 
 **Skip silence** is on by default for new profiles. Open the **waveform button** in the player toolbar. The on/off switch stays at the bottom as you scroll. **Mute during speed-up** is optional and starts off. The panel shows estimated time saved for the current video and across all sessions. Turn on **Auto threshold** to adapt to the audio, or leave it off for manual control.
 
@@ -76,7 +76,7 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 ├── docs/
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/silence-player.png">silence-player.png</a>
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/silence-skip.svg">silence-skip.svg</a>
-│   └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/tabs.svg">tabs.svg</a>
+│   └── [A] <a href="docs/tabs.png">tabs.png</a>
 ├── src/
 │   ├── main/
 │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/main/index.js">index.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-f4ca67281c6be819c2166841d7631ffd5316d4c3a3b40e01a512c4113a537b2c">Diff</a>
@@ -186,7 +186,7 @@ The last command builds for **your operating system** and saves the packages in 
 The following sections describe the original FreeTube application, supported platforms, project resources and license.
 
 <p align="center">
- <img alt="" src="/_icons/logoColor.svg" width=500 align="center">
+ <img alt="FreeTube" src="_icons/logoColor.svg" width="500">
 </p>
 
 FreeTube is an open source desktop YouTube player built with privacy in mind.
@@ -214,17 +214,17 @@ Available for Windows (10 and later), Mac (macOS 13 and later) & Linux thanks to
 > If you have an idea or if you found a bug, please submit a [GitHub issue](https://github.com/FreeTubeApp/FreeTube/issues/new/choose) so that we can track it.  Please [search the existing issues](https://github.com/FreeTubeApp/FreeTube/issues?q=is%3Aissue+sort%3Arelevance-desc) before submitting to prevent duplicates!
 
 ## Screenshots
-| The main FreeTube window                                                                         |
-|--------------------------------------------------------------------------------------------------|
-| ![](https://raw.githubusercontent.com/FreeTubeApp/FreeTubeApp.io/master/src/images/FreeTube1.png)|
+| The main FreeTube window |
+| --- |
+| ![FreeTube’s main window with the sidebar and a grid of videos](https://freetubeapp.io/images/FreeTube1.png) |
 
-| Watching a video                                                                                 |
-|--------------------------------------------------------------------------------------------------|
-| ![](https://raw.githubusercontent.com/FreeTubeApp/FreeTubeApp.io/master/src/images/FreeTube2.png)|
+| Watching a video |
+| --- |
+| ![FreeTube’s watch page with the video player and related videos](https://freetubeapp.io/images/FreeTube2.png) |
 
-| Settings                                                                                         |
-|--------------------------------------------------------------------------------------------------|
-| ![](https://raw.githubusercontent.com/FreeTubeApp/FreeTubeApp.io/master/src/images/FreeTube3.png)|
+| Settings |
+| --- |
+| ![FreeTube’s settings page showing General and Theme options](https://freetubeapp.io/images/FreeTube3.png) |
 
 ## How does it work?
 FreeTube uses a built in extractor to grab and serve data / videos. The [Invidious API](https://github.com/iv-org/invidious) can also optionally be used. FreeTube does not use any official APIs to obtain data. While YouTube can still see your video requests, it can no
