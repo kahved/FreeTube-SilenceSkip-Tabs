@@ -71,7 +71,7 @@ The last command builds for **your operating system** and saves the packages in 
 
 ## What changed?
 
-[View all code changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main).
+[View all code changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main).
 
 - [Tabs](src/renderer/tabs/) — manages the tab bar, navigation history and session restore.
 - [Player menu](src/renderer/components/FtShakaVideoPlayer/SilenceMenu.vue) — adds a level graph and controls for the threshold, minimum pause and speed.
@@ -83,11 +83,11 @@ The last command builds for **your operating system** and saves the packages in 
 <details>
 <summary><strong>📂 Click to show or hide all 64 files · [A] 39 added · [M] 25 modified</strong></summary>
 
-Compared with [FreeTube at `3aa69f1`](https://github.com/FreeTubeApp/FreeTube/tree/3aa69f164441bb432d7410b0e27b81e2119bb0ac). Unchanged files are omitted.
+Compared with [FreeTube at `5df96d4`](https://github.com/FreeTubeApp/FreeTube/tree/5df96d42f23adeb836de451f7d3787d053d2081e). Unchanged files are omitted.
 
 `[A]` Added · `[M]` Modified
 
-Select a filename to view its source on `main`. **Diff** shows how a modified file differs from FreeTube. [View all changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main).
+Select a filename to view its source on `main`. **Diff** shows how a modified file differs from FreeTube. [View all changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main).
 
 <pre>
 .
@@ -100,7 +100,7 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │       └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/upstream-check.yml">upstream-check.yml</a>
 ├── _scripts/
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/build-silenceskip.mjs">build-silenceskip.mjs</a>
-│   ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/ebuilder.config.mjs">ebuilder.config.mjs</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-53bf028a60ad88cf600094808de277ef11cac5661f936fbab0590b6c1544d8df">Diff</a>
+│   ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/ebuilder.config.mjs">ebuilder.config.mjs</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-53bf028a60ad88cf600094808de277ef11cac5661f936fbab0590b6c1544d8df">Diff</a>
 │   └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/_scripts/upstream-check.mjs">upstream-check.mjs</a>
 ├── docs/
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/docs/silence-player.png">silence-player.png</a>
@@ -108,24 +108,24 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │   └── [A] <a href="docs/tabs.png">tabs.png</a>
 ├── src/
 │   ├── main/
-│   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/main/index.js">index.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-f4ca67281c6be819c2166841d7631ffd5316d4c3a3b40e01a512c4113a537b2c">Diff</a>
+│   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/main/index.js">index.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-f4ca67281c6be819c2166841d7631ffd5316d4c3a3b40e01a512c4113a537b2c">Diff</a>
 │   └── renderer/
 │       ├── components/
 │       │   ├── FtShakaVideoPlayer/
 │       │   │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/playerControls.js">playerControls.js</a>
-│       │   │   ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.css">FtShakaVideoPlayer.css</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-e777e01816436c2d6b3db13f462968037dc25fc9eda34ed3ab6af66d01fbe487">Diff</a>
-│       │   │   ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue">FtShakaVideoPlayer.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-4708562f09a1793465c3555180b53f2c72781f06906916be74c679f55cf23922">Diff</a>
+│       │   │   ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.css">FtShakaVideoPlayer.css</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-e777e01816436c2d6b3db13f462968037dc25fc9eda34ed3ab6af66d01fbe487">Diff</a>
+│       │   │   ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue">FtShakaVideoPlayer.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-4708562f09a1793465c3555180b53f2c72781f06906916be74c679f55cf23922">Diff</a>
 │       │   │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/SilenceGraph.css">SilenceGraph.css</a>
 │       │   │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/SilenceGraph.vue">SilenceGraph.vue</a>
 │       │   │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/SilenceMenu.css">SilenceMenu.css</a>
 │       │   │   └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/FtShakaVideoPlayer/SilenceMenu.vue">SilenceMenu.vue</a>
 │       │   └── TopNav/
-│       │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/TopNav/TopNav.vue">TopNav.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-6a950248a3dd1d354d7388d5071f93419f6a3f9420e2b8dbb9fcfba79e72938d">Diff</a>
+│       │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/components/TopNav/TopNav.vue">TopNav.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-6a950248a3dd1d354d7388d5071f93419f6a3f9420e2b8dbb9fcfba79e72938d">Diff</a>
 │       ├── helpers/
 │       │   ├── api/
-│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/api/local.js">local.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-1aca19457989280a5e13502e407ffcdf56d19e2f218256e5ab0c7487d5a73f39">Diff</a>
+│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/api/local.js">local.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-1aca19457989280a5e13502e407ffcdf56d19e2f218256e5ab0c7487d5a73f39">Diff</a>
 │       │   ├── player/
-│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/player/utils.js">utils.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-d0581b34e6c8a2346dee760597f6b637c9c264209e63665156e4479336e81a3d">Diff</a>
+│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/player/utils.js">utils.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-d0581b34e6c8a2346dee760597f6b637c9c264209e63665156e4479336e81a3d">Diff</a>
 │       │   └── silence/
 │       │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/aac.js">aac.js</a>
 │       │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/buffer.js">buffer.js</a>
@@ -140,8 +140,8 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │       │       └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/helpers/silence/worker.js">worker.js</a>
 │       ├── store/
 │       │   └── modules/
-│       │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/store/modules/history.js">history.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-3bf44562186df289c5d2669c4ba4f7cba4a1284abcb8d3ccd81094637a47d571">Diff</a>
-│       │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/store/modules/settings.js">settings.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-ef55248451a73d0a2680edeb9d5bbd8a6d0a3deaa89406c100d29fef7a45e497">Diff</a>
+│       │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/store/modules/history.js">history.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-3bf44562186df289c5d2669c4ba4f7cba4a1284abcb8d3ccd81094637a47d571">Diff</a>
+│       │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/store/modules/settings.js">settings.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-ef55248451a73d0a2680edeb9d5bbd8a6d0a3deaa89406c100d29fef7a45e497">Diff</a>
 │       ├── tabs/
 │       │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/TabPane.vue">TabPane.vue</a>
 │       │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/Workspace.css">Workspace.css</a>
@@ -151,23 +151,23 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │       │   └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/tabs/workspace.js">workspace.js</a>
 │       ├── views/
 │       │   ├── About/
-│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/About/About.vue">About.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-9c4eaa0c7dbd86efdb4cf53bc82be3946b27ea7abb95593f5ddb2869f760b34d">Diff</a>
+│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/About/About.vue">About.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-9c4eaa0c7dbd86efdb4cf53bc82be3946b27ea7abb95593f5ddb2869f760b34d">Diff</a>
 │       │   ├── Settings/
-│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Settings/Settings.vue">Settings.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-6782f8d5850ed5cb466383517b9a2c7c77734345658106eb79bc72b7566276b6">Diff</a>
+│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Settings/Settings.vue">Settings.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-6782f8d5850ed5cb466383517b9a2c7c77734345658106eb79bc72b7566276b6">Diff</a>
 │       │   └── Watch/
-│       │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Watch/Watch.js">Watch.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-74bc367e2058e8d53834d9259bb5ac7d1daa4a57f30e9a3e465d0e31855dba7e">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/App.vue">App.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-ced5b2ce0d644f14fe87ef3e1da631789e049b0d092e6c7343ab1dbc6386ed48">Diff</a>
-│       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/main.js">main.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-43327789717151c5eebf012234fc09eb7ebc33e2f54128b1e0029d465d35a58f">Diff</a>
+│       │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Watch/Watch.js">Watch.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-74bc367e2058e8d53834d9259bb5ac7d1daa4a57f30e9a3e465d0e31855dba7e">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/App.vue">App.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-ced5b2ce0d644f14fe87ef3e1da631789e049b0d092e6c7343ab1dbc6386ed48">Diff</a>
+│       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/main.js">main.js</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-43327789717151c5eebf012234fc09eb7ebc33e2f54128b1e0029d465d35a58f">Diff</a>
 ├── static/
 │   └── locales/
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/en-US.yaml">en-US.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-4eaadcc25bfbd7ab1ba912e36d5e1bcbab346cab59546a970df7546d5fb7a145">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/de-DE.yaml">de-DE.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-1fc603cab2f6b35876734bb7b41deda0460547880ddd454209fd2a8d9b51c0dd">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/fr-FR.yaml">fr-FR.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-ea939c047a98fbe89a87211b5cd67b316ce1fa6274ed3338f6d8134c917500ee">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/es.yaml">es.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-e4c1378f529ec78cdab553c44d2dfd01c0f90d8427154fc03b40f6125aa388c2">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/pt-BR.yaml">pt-BR.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-11a36745c9d2e828548fdbe474ec120e8db2acc3a150bbcaf5fc68e1edc120df">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/ru.yaml">ru.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-a2ad2144a4df6a8eb3381b824c82ed68977d782ac7b3f731cf584d3fd8b8bdde">Diff</a>
-│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/it.yaml">it.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-3c78cb183ee8bb5195c6e740376db670c97fc197a129027c3bba935987e0847a">Diff</a>
-│       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/tr.yaml">tr.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-fec1e36675244df55633b06011a7f901117cfebe9d526707583f9e2352a6f376">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/en-US.yaml">en-US.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-4eaadcc25bfbd7ab1ba912e36d5e1bcbab346cab59546a970df7546d5fb7a145">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/de-DE.yaml">de-DE.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-1fc603cab2f6b35876734bb7b41deda0460547880ddd454209fd2a8d9b51c0dd">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/fr-FR.yaml">fr-FR.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-ea939c047a98fbe89a87211b5cd67b316ce1fa6274ed3338f6d8134c917500ee">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/es.yaml">es.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-e4c1378f529ec78cdab553c44d2dfd01c0f90d8427154fc03b40f6125aa388c2">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/pt-BR.yaml">pt-BR.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-11a36745c9d2e828548fdbe474ec120e8db2acc3a150bbcaf5fc68e1edc120df">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/ru.yaml">ru.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-a2ad2144a4df6a8eb3381b824c82ed68977d782ac7b3f731cf584d3fd8b8bdde">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/it.yaml">it.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-3c78cb183ee8bb5195c6e740376db670c97fc197a129027c3bba935987e0847a">Diff</a>
+│       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/tr.yaml">tr.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-fec1e36675244df55633b06011a7f901117cfebe9d526707583f9e2352a6f376">Diff</a>
 ├── tests/
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/release.test.mjs">release.test.mjs</a>
 │   ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/silence.test.mjs">silence.test.mjs</a>
@@ -175,10 +175,10 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │   └── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/tests/upstream-check.test.mjs">upstream-check.test.mjs</a>
 ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/BUILD.md">BUILD.md</a>
 ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/CHANGELOG.md">CHANGELOG.md</a>
-├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/README.md">README.md</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">Diff</a>
+├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/README.md">README.md</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">Diff</a>
 ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/SECURITY.md">SECURITY.md</a>
-├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/eslint.config.mjs">eslint.config.mjs</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-9601a8f6c734c2001be34a2361f76946d19a39a709b5e8c624a2a5a0aade05f2">Diff</a>
-└── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/package.json">package.json</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main#diff-7ae45ad102eab3b6d7e7896acd08c427a9b25b346470d7bc6507b6481575d519">Diff</a>
+├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/eslint.config.mjs">eslint.config.mjs</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-9601a8f6c734c2001be34a2361f76946d19a39a709b5e8c624a2a5a0aade05f2">Diff</a>
+└── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/package.json">package.json</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-7ae45ad102eab3b6d7e7896acd08c427a9b25b346470d7bc6507b6481575d519">Diff</a>
 </pre>
 
 </details>

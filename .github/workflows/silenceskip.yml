@@ -213,13 +213,13 @@ jobs:
           cd packages
           for file in *; do
             gh attestation verify "$file" --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY" \
-              --source-digest "$GITHUB_SHA" --source-ref refs/heads/main \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/silenceskip.yml"
           done
           {
             echo '## FreeTube SilenceSkip + Tabs · verified build provenance'
             echo "[Source commit $GITHUB_SHA]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
-            echo "[Changes from upstream]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...$GITHUB_SHA) · [Signed record]($RECORD)"
+            echo "[Changes from upstream]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/5df96d42f23adeb836de451f7d3787d053d2081e...$GITHUB_SHA) · [Signed record]($RECORD)"
             echo
             echo 'Package SHA-256 values'
             echo '```'

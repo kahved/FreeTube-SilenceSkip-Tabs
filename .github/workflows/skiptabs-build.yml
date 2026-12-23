@@ -33,7 +33,7 @@ on:
 permissions: {}
 jobs:
   packages:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'kahved/FreeTube-SilenceSkip-Tabs' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/candidate/'))
     permissions:
       contents: read
       actions: read
