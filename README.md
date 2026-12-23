@@ -1,13 +1,15 @@
 # FreeTube SilenceSkip + Tabs
 
+Browse in tabs while a video plays, and use SilenceSkip to speed through quiet pauses automatically.
+
+[Download SkipTabs](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest) · [Build from source](#build-from-source) · [Builds](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/actions/workflows/skiptabs-build.yml) · [Verify downloads](SECURITY.md#verify-a-candidate)
+
+[Tabs screenshot](#tabs-experimental) · [SilenceSkip screenshot](#silenceskip) · [Original FreeTube screenshots](#screenshots)
+
 > [!NOTE]
 > **AI-assisted development** — [kahved](https://github.com/kahved) maintains this fork. OpenAI’s ChatGPT and Codex generated and revised substantial parts of the SilenceSkip and Tabs code, tests, and build workflows. This disclosure covers the changes made in this fork.
 
-[Download](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest) · [All code changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main) · [Build from source](#build-from-source) · [Builds](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/actions/workflows/skiptabs-build.yml) · [Verify downloads](SECURITY.md#verify-a-candidate)
-
-Browse in **[Tabs](#tabs-experimental)** while a video plays, and use **[SilenceSkip](#silenceskip)** to speed through quiet pauses automatically.
-
-### Tabs (experimental)
+## Tabs (experimental)
 
 ![FreeTube tab bar showing playback progress for Sound waves in the background, the selected Settings tab, and the new tab button](docs/tabs.png)
 
@@ -32,22 +34,49 @@ When watch and search history are both enabled, the app saves open page addresse
 
 </details>
 
-### SilenceSkip
+## SilenceSkip
 
 ![SilenceSkip panel open over a sample video, showing time saved, the audio graph, Auto threshold, speed and the Skip silence switch](docs/silence-player.png)
 
 **Skip silence** is on by default for new profiles. Open the **waveform button** in the player toolbar. The on/off switch stays at the bottom as you scroll. **Mute during speed-up** is optional and starts off. The panel shows estimated time saved for the current video and across all sessions. Turn on **Auto threshold** to adapt to the audio, or leave it off for manual control.
 
+With watch history enabled, SkipTabs stores time saved for up to 99,000 videos locally in IndexedDB. The oldest last-played records expire first. Use the gear beside **Skip silence** to clear these records or unlink them from FreeTube history deletion. The lifetime counter survives both operations. Earlier versions only saved the lifetime counter.
+
 Tabs and SilenceSkip include English, Turkish, German, French, Spanish, Brazilian Portuguese, Russian and Italian translations.
 
-### What changed?
+## Build from source
+
+**Just want to use SkipTabs?** [Download a ready-to-use release](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest). No developer tools required.
+
+| I want to… | Where to start | Output |
+| --- | --- | --- |
+| Build on Windows x64 | [Build locally](BUILD.md#build-locally) | Portable ZIP |
+| Build on Linux x64 | [Build locally](BUILD.md#build-locally) | AppImage and DEB |
+| Choose packages from any computer | [GitHub Actions](BUILD.md#github-actions) | DEB, AppImage, RPM, Pacman, portable EXE, ZIP or 7z |
+
+Pushes to `main` run [CI](.github/workflows/ci.yml) without packaging. Use **Build SkipTabs** for individual test packages. **Release SkipTabs** is a separate maintainer action.
+
+Already have Git, Node.js 24.23.0 and pnpm 11.29.1 installed? Run these commands in PowerShell or a Linux terminal.
+
+```sh
+git clone https://github.com/kahved/FreeTube-SilenceSkip-Tabs.git
+cd FreeTube-SilenceSkip-Tabs
+pnpm install --frozen-lockfile
+pnpm run build:skiptabs
+```
+
+The last command builds for **your operating system** and saves the packages in `build/`. It does not install or publish them.
+
+[Step-by-step guide, tests and troubleshooting](BUILD.md) · [Verify release downloads](SECURITY.md#verify-a-candidate)
+
+## What changed?
+
+[View all code changes](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/3aa69f164441bb432d7410b0e27b81e2119bb0ac...main).
 
 - [Tabs](src/renderer/tabs/) — manages the tab bar, navigation history and session restore.
 - [Player menu](src/renderer/components/FtShakaVideoPlayer/SilenceMenu.vue) — adds a level graph and controls for the threshold, minimum pause and speed.
 - [Audio analysis](src/renderer/helpers/silence/) — detects quiet passages locally and can jump over pre-analyzed silence.
 - [Packaging](_scripts/build-silenceskip.mjs) — builds a separate app for Linux and Windows.
-
-With watch history enabled, SkipTabs stores time saved for up to 99,000 videos locally in IndexedDB. The oldest last-played records expire first. Use the gear beside **Skip silence** to clear these records or unlink them from FreeTube history deletion. The lifetime counter survives both operations. Earlier versions only saved the lifetime counter.
 
 ### Tabs and SilenceSkip file map
 
@@ -154,31 +183,6 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 
 </details>
 
-### Build from source
-
-**Just want to use SkipTabs?** [Download a ready-to-use release](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest). No developer tools required.
-
-| I want to… | Where to start | Output |
-| --- | --- | --- |
-| Build on Windows x64 | [Build locally](BUILD.md#build-locally) | Portable ZIP |
-| Build on Linux x64 | [Build locally](BUILD.md#build-locally) | AppImage and DEB |
-| Choose packages from any computer | [GitHub Actions](BUILD.md#github-actions) | DEB, AppImage, RPM, Pacman, portable EXE, ZIP or 7z |
-
-Pushes to `main` run [CI](.github/workflows/ci.yml) without packaging. Use **Build SkipTabs** for individual test packages. **Release SkipTabs** is a separate maintainer action.
-
-Already have Git, Node.js 24.23.0 and pnpm 11.29.1 installed? Run these commands in PowerShell or a Linux terminal.
-
-```sh
-git clone https://github.com/kahved/FreeTube-SilenceSkip-Tabs.git
-cd FreeTube-SilenceSkip-Tabs
-pnpm install --frozen-lockfile
-pnpm run build:skiptabs
-```
-
-The last command builds for **your operating system** and saves the packages in `build/`. It does not install or publish them.
-
-[Step-by-step guide, tests and troubleshooting](BUILD.md) · [Verify release downloads](SECURITY.md#verify-a-candidate)
-
 ---
 
 ## Original FreeTube documentation
@@ -204,7 +208,7 @@ Available for Windows (10 and later), Mac (macOS 13 and later) & Linux thanks to
 </p>
 
 <hr>
-<p align="center"><a href="#screenshots">Screenshots</a> &bull; <a href="#how-does-it-work">How does it work?</a> &bull; <a href="#features">Features</a> &bull; <a href="#download-links">Download Links</a> &bull; <a href="#contributing">Contributing</a> &bull; <a href="#localization">Localization</a> &bull; <a href="#contact">Contact</a> &bull; <a href="#donate">Donate</a> &bull; <a href="#license">License</a></p>
+<p align="center"><a href="#screenshots">Original FreeTube screenshots</a> &bull; <a href="#how-does-it-work">How does it work?</a> &bull; <a href="#features">Features</a> &bull; <a href="#download-links">Download Links</a> &bull; <a href="#contributing">Contributing</a> &bull; <a href="#localization">Localization</a> &bull; <a href="#contact">Contact</a> &bull; <a href="#donate">Donate</a> &bull; <a href="#license">License</a></p>
 <p align="center"><a href="https://freetubeapp.io/">Website</a> &bull; <a href="https://docs.freetubeapp.io/">Documentation</a> &bull; <a href="https://docs.freetubeapp.io/faq/">FAQ</a> &bull; <a href="https://github.com/FreeTubeApp/FreeTube/discussions">Discussions</a></p>
 <hr>
 
@@ -214,6 +218,9 @@ Available for Windows (10 and later), Mac (macOS 13 and later) & Linux thanks to
 > If you have an idea or if you found a bug, please submit a [GitHub issue](https://github.com/FreeTubeApp/FreeTube/issues/new/choose) so that we can track it.  Please [search the existing issues](https://github.com/FreeTubeApp/FreeTube/issues?q=is%3Aissue+sort%3Arelevance-desc) before submitting to prevent duplicates!
 
 ## Screenshots
+
+For the SkipTabs fork, see the [Tabs](#tabs-experimental) and [SilenceSkip](#silenceskip) screenshots above.
+
 | The main FreeTube window |
 | --- |
 | ![FreeTube’s main window with the sidebar and a grid of videos](https://freetubeapp.io/images/FreeTube1.png) |
