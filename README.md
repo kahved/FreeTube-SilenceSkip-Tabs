@@ -4,16 +4,26 @@ Browse in tabs while a video plays, and use SilenceSkip to speed through quiet p
 
 [Download SkipTabs](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/releases/latest) · [Build from source](#build-from-source) · [Builds](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/actions/workflows/skiptabs-build.yml) · [Verify downloads](SECURITY.md#verify-a-candidate)
 
-[Tabs screenshot](#tabs-experimental) · [SilenceSkip screenshot](#silenceskip) · [Original FreeTube screenshots](#screenshots)
+[Tabs and SilenceSkip](#tabs-and-silenceskip) · [Original FreeTube screenshots](#screenshots)
 
 > [!NOTE]
 > **AI-assisted development** — [kahved](https://github.com/kahved) maintains this fork. OpenAI’s ChatGPT and Codex generated and revised substantial parts of the SilenceSkip and Tabs code, tests, and build workflows. This disclosure covers the changes made in this fork.
 
-## Tabs (experimental)
+## Tabs and SilenceSkip
 
-![FreeTube tab bar showing playback progress for Sound waves in the background, the selected Settings tab, and the new tab button](docs/tabs.png)
+- **Tabs (experimental)** — Keep a video playing while you search or browse in another tab. Starting another video pauses the first.
+- **SilenceSkip** — Speed up quiet pauses automatically. Select the player’s **waveform button** to adjust silence detection and see your estimated time saved.
 
-Keep a video playing in one tab while you search or browse a channel in another. Starting playback in another tab pauses the first. Returning to a paused tab keeps it paused until you press Play. Each tab has its own navigation history.
+<p>
+  <img src="docs/tabs.png" alt="Tab bar with Sound waves playing in the background while Settings is selected">
+  <br>
+  <img src="docs/silence-player.png" alt="SilenceSkip panel showing time saved, the audio graph, and settings for detecting and skipping pauses">
+</p>
+
+<details>
+<summary>Tab shortcuts, player settings and saved data</summary>
+
+**Tabs.** Each tab has its own navigation history. Returning to a paused tab keeps it paused.
 
 | Action | Mouse or keyboard |
 | --- | --- |
@@ -25,24 +35,17 @@ Keep a video playing in one tab while you search or browse a channel in another.
 
 On macOS, use Command for the letter shortcuts.
 
-<details>
-<summary>Memory, session restore and privacy</summary>
-
 Open up to 100 tabs. Background tabs load on first selection. The 15 most recently used inactive pages stay ready for up to two hours. Older pages reload when selected, with their navigation history and saved video position. Playing videos and picture-in-picture stay loaded.
 
 When watch and search history are both enabled, the first window opened at the home page saves open page addresses, video, channel and playlist titles, scroll offsets and playback positions locally for the next launch. Additional windows use temporary tabs. Disabling either history clears the saved tab session.
 
-</details>
+**SilenceSkip.** **Skip silence** starts on for new profiles. Use **Auto threshold** to adapt to the audio or set the threshold manually. **Jump ahead** can skip pauses when audio analysis is available ahead of playback. **Mute during speed-up** is optional and starts off. The panel shows time saved for the current video and across all sessions.
 
-## SilenceSkip
-
-![SilenceSkip panel open over a sample video, showing time saved, the audio graph, Auto threshold, speed and the Skip silence switch](docs/silence-player.png)
-
-**Skip silence** is on by default for new profiles. Open the **waveform button** in the player toolbar. The on/off switch stays at the bottom as you scroll. **Mute during speed-up** is optional and starts off. The panel shows estimated time saved for the current video and across all sessions. Turn on **Auto threshold** to adapt to the audio, or leave it off for manual control.
-
-With watch history enabled, SkipTabs stores time saved for up to 99,000 videos locally in IndexedDB. The oldest last-played records expire first. Use the gear beside **Skip silence** to clear these records or unlink them from FreeTube history deletion. The lifetime counter survives both operations. Earlier versions only saved the lifetime counter.
+With watch history enabled, SkipTabs stores time saved for up to 99,000 videos locally in IndexedDB. Use the gear beside **Skip silence** to clear these records or unlink them from FreeTube history deletion. The lifetime counter survives both operations. [Data storage and privacy](SECURITY.md#scope-and-data-flow)
 
 Tabs and SilenceSkip include English, Turkish, German, French, Spanish, Brazilian Portuguese, Russian and Italian translations.
+
+</details>
 
 ## Build from source
 
@@ -231,7 +234,7 @@ Available for Windows (10 and later), Mac (macOS 13 and later) & Linux thanks to
 
 ## Screenshots
 
-For the SkipTabs fork, see the [Tabs](#tabs-experimental) and [SilenceSkip](#silenceskip) screenshots above.
+For the SkipTabs fork, see [Tabs and SilenceSkip](#tabs-and-silenceskip) above.
 
 | The main FreeTube window |
 | --- |
