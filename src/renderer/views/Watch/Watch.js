@@ -360,6 +360,10 @@ export default defineComponent({
   mounted: function () {
     this.onMountedDependOnLocalStateLoading()
   },
+  beforeUnmount() {
+    // The inactivity callback otherwise retains the closed watch page for hours.
+    clearTimeout(this.autoplayInterruptionTimeout)
+  },
   methods: {
     async reloadView() {
       if (this.isReloadingView) { return }
