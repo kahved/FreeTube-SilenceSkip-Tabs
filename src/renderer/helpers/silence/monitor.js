@@ -68,6 +68,10 @@ export function monitorAudio(video, settings, onSpeed, progress) {
     if (!video.muted) temporaryMutes.delete(video)
   }
 
+  function rateChanged() {
+    if (baseRate != null && video.playbackRate !== boostedRate) restore()
+  }
+
   function restore() {
     quiet.reset()
     progress(null)
@@ -160,6 +164,7 @@ export function monitorAudio(video, settings, onSpeed, progress) {
     }
   }
 
+  video.addEventListener('ratechange', rateChanged)
   video.addEventListener('volumechange', volumeChanged)
   video.addEventListener('emptied', releaseStream)
   video.addEventListener('playing', resume)
@@ -190,6 +195,7 @@ export function monitorAudio(video, settings, onSpeed, progress) {
     restore,
     stop() {
       reset()
+      video.removeEventListener('ratechange', rateChanged)
       video.removeEventListener('volumechange', volumeChanged)
       video.removeEventListener('playing', resume)
       video.removeEventListener('seeking', reset)

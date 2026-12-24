@@ -102,7 +102,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
       }
       submitted.add(item)
       if (!analyzed.some(s => s.id === id && s.start === item.start)) {
-        enqueue(item.data, item.stream, item.segment)
+        enqueue(item.data, item.stream, item.segment, item)
       }
     }
   }
@@ -120,7 +120,8 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
   }
   const ranges = []
   let worker
-  const pending = new Set()
+  const pending = new Map()
+  const retried = new WeakSet()
   let timer
 
   // A DASH segment boundary is not a speech boundary. Feed adjacent frames
@@ -263,7 +264,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     ranges.length = 0
   }
 
-  function enqueue(data, stream, segment) {
+  function enqueue(data, stream, segment, item) {
     const mime = stream?.mimeType?.split(';')[0].trim().toLowerCase()
     const codec = stream?.codecs?.toLowerCase()
     const aac = mime === 'audio/mp4' && codec === 'mp4a.40.2'
@@ -278,7 +279,15 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
         worker.onerror = () => {
           worker?.terminate()
           worker = null
+          // A crash loses every job in flight. Retry each cached item once.
+          for (const job of pending.values()) {
+            if (job && !retried.has(job)) {
+              retried.add(job)
+              submitted.delete(job)
+            }
+          }
           pending.clear()
+          pump()
         }
         worker.onmessage = ({ data }) => {
           pending.delete(data.id + '@' + data.start)
@@ -307,7 +316,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
         end: segment.getEndTime(),
         offset: segment.timestampOffset ?? 0
       }, [buffer])
-      pending.add(key)
+      pending.set(key, item)
       if (!video.paused && timer == null) {
         start()
       }

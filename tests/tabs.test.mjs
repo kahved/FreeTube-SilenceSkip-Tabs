@@ -154,3 +154,14 @@ test('persist video titles without saving unrelated page labels or live state', 
   assert.equal(page.playing, undefined)
   assert.equal(savedPage({ path: '/search/foo', title: 'query' }).title, undefined)
 })
+
+test('channel and playlist titles refresh independently across sessions', () => {
+  const pages = ['/channel/UC123/videos?sort=new', '/playlist/PL123'].map(path => savedPage({ path, title: 'Old' }))
+  const { tabs } = restore(JSON.stringify({ pages }), () => true)
+  assert.deepEqual(tabs.map(tab => current(tab).title), ['Old', 'Old'])
+  current(tabs[1]).title = 'New playlist'
+  const updated = tabs.map(tab => savedPage(current(tab)))
+  assert.deepEqual(updated.map(page => page.title), ['Old', 'New playlist'])
+  assert.equal(savedPage({ path: '/channel/UC123', title: 'UC123' }).title, undefined)
+  assert.equal(savedPage({ path: '/playlist/PL123', title: 'https://example.com' }).title, undefined)
+})

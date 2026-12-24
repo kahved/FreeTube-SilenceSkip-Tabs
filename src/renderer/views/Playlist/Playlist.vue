@@ -205,7 +205,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
@@ -241,6 +241,7 @@ import { getSortedPlaylistItems, videoDurationPresent, videoDurationWithFallback
 import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_FORCE_LIST_THRESHOLD } from '../../../constants'
 
 const { locale, t } = useI18n()
+const setTabTitle = inject('tabTitle')
 const route = useRoute()
 const router = useRouter()
 
@@ -515,7 +516,9 @@ function resetState() {
 
 async function getPlaylistLocal() {
   try {
-    const result = await getLocalPlaylist(playlistId.value)
+    const expectedId = playlistId.value
+    const result = await getLocalPlaylist(expectedId)
+    if (expectedId !== playlistId.value) return
 
     let channelName_
 
@@ -590,7 +593,9 @@ async function getPlaylistLocal() {
 
 async function getPlaylistInvidious() {
   try {
-    const { playlist: result, nextIndex: nextIndexValue } = await invidiousGetPlaylistInfo(playlistId.value)
+    const expectedId = playlistId.value
+    const { playlist: result, nextIndex: nextIndexValue } = await invidiousGetPlaylistInfo(expectedId)
+    if (expectedId !== playlistId.value) return
 
     playlistTitle.value = result.title
     playlistDescription.value = result.description
@@ -1116,7 +1121,7 @@ function updatePageTitle() {
     }
   }
 
-  store.commit('setAppTitle', titleText)
+  setTabTitle(titleText)
 }
 
 /**

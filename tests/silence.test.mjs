@@ -630,3 +630,45 @@ test('seek and track changes reuse pending analysis even with a replaced cache e
   assert.deepEqual(timeline.segments.map(s => s.id), [2, 1])
   controller.stop()
 })
+
+test('a direct rate selection releases boost and temporary mute', () => {
+  const video = Object.assign(new EventTarget(), { playbackRate: 1, muted: false })
+  const monitor = monitorAudio(video, { speed: 4, mute: true }, () => {}, () => {})
+  monitor.boost()
+  video.dispatchEvent(new Event('ratechange'))
+  assert.equal(monitor.normalRate(), 1)
+  video.playbackRate = 1.5
+  video.dispatchEvent(new Event('ratechange'))
+  assert.equal(video.muted, false)
+  monitor.boost()
+  monitor.restore()
+  assert.equal(video.playbackRate, 1.5)
+  monitor.stop()
+})
+
+test('a crashed worker retries all unfinished cached jobs only once', t => {
+  const jobs = mockAudioWorker(t)
+  let worker
+  globalThis.Worker = class extends globalThis.Worker {
+    constructor () {
+      super()
+      worker = this
+    }
+  }
+  const video = Object.assign(new EventTarget(), { paused: true, currentTime: 1 })
+  const cache = []
+  for (let i = 0; i < 4; i++) {
+    cacheAudio(cache, new ArrayBuffer(32), {
+      id: 1, type: 'audio', mimeType: 'audio/webm', codecs: 'opus'
+    }, { getStartTime: () => i, getEndTime: () => i + 1 }, 1)
+  }
+  const controller = createSilenceSkip(video, () => 1, () => false, {}, undefined, undefined, cache)
+  controller.start()
+  assert.equal(jobs.length, 4)
+  worker.onerror()
+  assert.equal(jobs.length, 8)
+  worker.onerror()
+  controller.pump()
+  assert.equal(jobs.length, 8)
+  controller.stop()
+})

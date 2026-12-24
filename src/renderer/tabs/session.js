@@ -56,7 +56,9 @@ export function claimSession(locks, name, untilClosed) {
 
 function savedTitle(page) {
   if (typeof page.title !== 'string') return undefined
-  return videoLabel(page.path, page.title.slice(0, 512), '') || undefined
+  const id = page.path.match(/^\/(?:watch|channel|playlist)\/([^?#/]+)/)?.[1]
+  if (!id) return undefined
+  return cleanTitle(id, page.title.slice(0, 512)) || undefined
 }
 
 // Persist open pages only. Never write closed tabs or navigation stacks to disk.
@@ -88,6 +90,10 @@ export function restore(raw, valid) {
 export function videoLabel(path, title, fallback) {
   const id = path.match(/^\/watch\/([^?#/]+)/)?.[1]
   if (!id) return null
+  return cleanTitle(id, title) || fallback
+}
+
+function cleanTitle(id, title) {
   const text = title?.replaceAll(/\s+/g, ' ').trim()
-  return text && text !== id && !/^https?:\/\//i.test(text) ? text : fallback
+  return text && text !== id && !/^https?:\/\//i.test(text) ? text : ''
 }

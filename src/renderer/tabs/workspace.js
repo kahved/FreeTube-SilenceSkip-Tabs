@@ -350,7 +350,7 @@ export function useWorkspace(t) {
     if (!anchor || anchor.href.split('#')[0] !== location.href.split('#')[0]) return
     const path = anchor.hash.slice(1)
     if (!internalPath(path)) return
-    const card = anchor.closest('.ft-list-video')
+    const card = path.startsWith('/watch/') ? anchor.closest('.ft-list-video') : null
     const title = (card?.querySelector('.h3Title')?.textContent || anchor.textContent || anchor.title || '').trim()
     if (path.startsWith('/watch/')) {
       hint = { path: path.split('?')[0], title: videoLabel(path, title, ''), expires: performance.now() + 30000 }
@@ -430,7 +430,7 @@ export function useWorkspace(t) {
     persist()
   }, { immediate: true })
   watch(() => store.getters.getAppTitle, title => {
-    if (active.value && title && !current(active.value).path.startsWith('/watch/')) {
+    if (active.value && title && !/^\/(?:watch|channel|playlist)\//.test(current(active.value).path)) {
       current(active.value).title = title
       updateHistory()
     }

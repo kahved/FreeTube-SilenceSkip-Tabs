@@ -2942,7 +2942,7 @@ onMounted(async () => {
   // Whatever runs after `performFirstLoad` might be after switching to another page due to SABR backoff
 
   player?.addEventListener('ratechange', () => {
-    if (!silenceSpeed.value) {
+    if (!silenceSpeed.value || videoElement.playbackRate !== silenceSpeed.value) {
       emit('playback-rate-updated', player.getPlaybackRate())
     }
   })

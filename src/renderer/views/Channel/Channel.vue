@@ -286,7 +286,7 @@
 <script setup>
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import autolinker from 'autolinker'
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, inject, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { YTNodes } from 'youtubei.js'
@@ -348,6 +348,7 @@ import {
 } from '../../helpers/api/local'
 
 const { t } = useI18n()
+const setTabTitle = inject('tabTitle')
 const route = useRoute()
 const router = useRouter()
 
@@ -718,6 +719,7 @@ async function getChannelLocal() {
 
   try {
     await ensureChannelInstance()
+    if (expectedId !== id.value) return
 
     let channelName_
     let channelThumbnailUrl
@@ -732,10 +734,10 @@ async function getChannelLocal() {
       channelName_ = ageGate.channel_title
       channelThumbnailUrl = ageGate.avatar[0].url
 
-      channelName.value = channelName
+      channelName.value = channelName_
       thumbnailUrl.value = channelThumbnailUrl
 
-      store.commit('setAppTitle', channelName_)
+      setTabTitle(channelName_)
 
       store.dispatch('updateSubscriptionDetails', { channelThumbnailUrl, channelName: channelName_, channelId: id.value })
 
@@ -783,7 +785,7 @@ async function getChannelLocal() {
     }
     tags.value = tags_
 
-    store.commit('setAppTitle', channelName_)
+    setTabTitle(channelName_)
 
     if (subscriberText) {
       const subCount_ = parseLocalSubscriberCount(subscriberText)
@@ -1011,7 +1013,7 @@ async function getChannelInfoInvidious() {
     const channelName_ = response.author
     const channelId = response.authorId
     channelName.value = channelName_
-    store.commit('setAppTitle', channelName_)
+    setTabTitle(channelName_)
     id.value = channelId
     isFamilyFriendly.value = response.isFamilyFriendly
     subCount.value = response.subCount

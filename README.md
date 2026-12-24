@@ -30,7 +30,7 @@ On macOS, use Command for the letter shortcuts.
 
 Open up to 100 tabs. Background tabs load on first selection. The 15 most recently used inactive pages stay ready for up to two hours. Older pages reload when selected, with their navigation history and saved video position. Playing videos and picture-in-picture stay loaded.
 
-When watch and search history are both enabled, the first window opened at the home page saves open page addresses, video titles, scroll offsets and playback positions locally for the next launch. Additional windows use temporary tabs. Disabling either history clears the saved tab session.
+When watch and search history are both enabled, the first window opened at the home page saves open page addresses, video, channel and playlist titles, scroll offsets and playback positions locally for the next launch. Additional windows use temporary tabs. Disabling either history clears the saved tab session.
 
 </details>
 
@@ -81,7 +81,7 @@ The last command builds for **your operating system** and saves the packages in 
 ### Tabs and SilenceSkip file map
 
 <details>
-<summary><strong>📂 Click to show or hide all 72 files · [A] 46 added · [M] 26 modified</strong></summary>
+<summary><strong>📂 Click to show or hide all 74 files · [A] 46 added · [M] 28 modified</strong></summary>
 
 Compared with [FreeTube at `5df96d4`](https://github.com/FreeTubeApp/FreeTube/tree/5df96d42f23adeb836de451f7d3787d053d2081e). Unchanged files are omitted.
 
@@ -158,6 +158,10 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │       ├── views/
 │       │   ├── About/
 │       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/About/About.vue">About.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-9c4eaa0c7dbd86efdb4cf53bc82be3946b27ea7abb95593f5ddb2869f760b34d">Diff</a>
+│       │   ├── Channel/
+│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Channel/Channel.vue">Channel.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-585c3571f059266bdce44a14bee3ad34e99ee36666eeb9ceca403567eb76a369">Diff</a>
+│       │   ├── Playlist/
+│       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Playlist/Playlist.vue">Playlist.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-35a2895ddb42e64cc7c028bd3550a2edb8e3dccc22c15ebaedda3c10b0d99d84">Diff</a>
 │       │   ├── Settings/
 │       │   │   └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/src/renderer/views/Settings/Settings.vue">Settings.vue</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-6782f8d5850ed5cb466383517b9a2c7c77734345658106eb79bc72b7566276b6">Diff</a>
 │       │   └── Watch/
