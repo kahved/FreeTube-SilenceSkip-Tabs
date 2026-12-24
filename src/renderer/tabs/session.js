@@ -43,7 +43,28 @@ export function internalPath(path) {
   return typeof path === 'string' && /^\/(?!\/)/.test(path) && !path.includes('\\')
 }
 
+// Secondary windows stay temporary for their entire lifetime.
+export function claimSession(locks, name, untilClosed) {
+  if (!locks) return Promise.resolve(false)
+  return new Promise(resolve => {
+    locks.request(name, { ifAvailable: true }, lock => {
+      resolve(!!lock)
+      if (lock) return untilClosed
+    }).catch(() => resolve(false))
+  })
+}
+
+function savedTitle(page) {
+  if (typeof page.title !== 'string') return undefined
+  return videoLabel(page.path, page.title.slice(0, 512), '') || undefined
+}
+
 // Persist open pages only. Never write closed tabs or navigation stacks to disk.
+export function savedPage(page) {
+  const { path, time, y } = page
+  return { path, time, y, title: savedTitle(page) }
+}
+
 export function restore(raw, valid) {
   try {
     const { pages, index } = JSON.parse(raw)
@@ -51,7 +72,7 @@ export function restore(raw, valid) {
     let active
     for (const [i, page] of pages.slice(0, limit).entries()) {
       if (!internalPath(page?.path) || !valid(page.path)) continue
-      const tab = makeTab(page.path)
+      const tab = makeTab(page.path, savedTitle(page))
       for (const key of ['time', 'y']) {
         if (Number.isFinite(page[key]) && page[key] > 0) current(tab)[key] = page[key]
       }

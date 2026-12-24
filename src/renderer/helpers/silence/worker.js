@@ -48,6 +48,6 @@ self.onmessage = async ({ data }) => {
   try {
     self.postMessage({ id: data.id, start: data.start, end: data.end, ...await analyze(data) })
   } catch {
-    self.postMessage({ id: data.id, ranges: [] })
+    self.postMessage({ id: data.id, start: data.start, ranges: [] })
   }
 }

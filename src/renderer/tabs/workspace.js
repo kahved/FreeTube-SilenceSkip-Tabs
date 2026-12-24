@@ -3,7 +3,7 @@ import { createMemoryHistory, createRouter, useRouter } from 'vue-router'
 import store from '../store/index'
 import { translateWindowTitle } from '../helpers/strings'
 import { showToast } from '../helpers/utils'
-import { current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from './session'
+import { claimSession, current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, savedPage, videoLabel, visit } from './session'
 import { tabHistory } from './navigation'
 
 const sessionKey = 'ft.openTabs.v1'
@@ -23,7 +23,9 @@ export function useWorkspace(t) {
   let hint
   const timers = new Map()
   const remember = computed(() => store.getters.getRememberHistory && store.getters.getRememberSearchHistory)
-  const saveWindow = initial === home || initial === '/'
+  let saveWindow = false
+  let releaseSession
+  const untilClosed = new Promise(resolve => { releaseSession = resolve })
   let saveTimer
   let pending = Promise.resolve()
   let disposed = false
@@ -58,10 +60,7 @@ export function useWorkspace(t) {
         localStorage.removeItem(sessionKey)
       } else if (saveWindow && tabs.length) {
         mounted.value.forEach(checkpoint)
-        const pages = tabs.map(tab => {
-          const { path, time, y } = current(tab)
-          return { path, time, y }
-        })
+        const pages = tabs.map(tab => savedPage(current(tab)))
         localStorage.setItem(sessionKey, JSON.stringify({ pages, index: tabs.indexOf(active.value) }))
       }
     } catch (error) {
@@ -386,6 +385,7 @@ export function useWorkspace(t) {
   function titleFor(tab, title) {
     if (!title) return
     current(tab).title = title
+    scheduleSave()
     if (tab === active.value) {
       store.commit('setAppTitle', title)
       updateHistory()
@@ -405,6 +405,10 @@ export function useWorkspace(t) {
     })
     for (const [type, fn] of Object.entries(listeners)) window.addEventListener(type, fn, true)
     queue(async () => {
+      if (initial === home || initial === '/') {
+        saveWindow = await claimSession(navigator.locks, sessionKey, untilClosed)
+        if (disposed) return
+      }
       if (saveWindow && remember.value) {
         let raw
         try {
@@ -434,6 +438,8 @@ export function useWorkspace(t) {
   onBeforeUnmount(() => {
     disposed = true
     persist()
+    saveWindow = false
+    releaseSession()
     unsubscribe?.()
     shell.options.scrollBehavior = scroll
     for (const [type, fn] of Object.entries(listeners)) window.removeEventListener(type, fn, true)
@@ -442,4 +448,3 @@ export function useWorkspace(t) {
   })
   return { tabs, mounted, selected, label, run, mediaEvent, titleFor }
 }
-

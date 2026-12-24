@@ -46,7 +46,10 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     }
   }
   function speedChanged(speed, base) {
-    if (speed == null) credit(video.currentTime)
+    if (boosting) {
+      credit(video.currentTime)
+      previousTime = video.currentTime
+    }
     baseRate = base
     fastRate = speed
     boosting = speed != null
@@ -80,7 +83,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     pump()
   }
   function pump() {
-    if (!cache.length || pending >= 4) {
+    if (!cache.length || pending.size >= 4) {
       return
     }
     const now = video.currentTime
@@ -91,7 +94,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
       submitted = new WeakSet()
     }
     for (const item of cache) {
-      if (pending >= 4) {
+      if (pending.size >= 4) {
         break
       }
       if (item.stream.id !== id || item.end <= now - WINDOW_SECONDS || item.start >= now + WINDOW_SECONDS + 2 || submitted.has(item)) {
@@ -117,7 +120,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
   }
   const ranges = []
   let worker
-  let pending = 0
+  const pending = new Set()
   let timer
 
   // A DASH segment boundary is not a speech boundary. Feed adjacent frames
@@ -256,7 +259,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     retryAt = 0
     worker?.terminate()
     worker = null
-    pending = 0
+    pending.clear()
     ranges.length = 0
   }
 
@@ -265,7 +268,7 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
     const codec = stream?.codecs?.toLowerCase()
     const aac = mime === 'audio/mp4' && codec === 'mp4a.40.2'
     const opus = mime === 'audio/webm' && codec === 'opus'
-    if (!data?.byteLength || data.byteLength > 2097152 || pending >= 4 ||
+    if (!data?.byteLength || data.byteLength > 2097152 || pending.size >= 4 ||
         stream?.type !== 'audio' || (!aac && !opus) || !segment || segment.getEndTime() - segment.getStartTime() > 60) {
       return
     }
@@ -275,10 +278,10 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
         worker.onerror = () => {
           worker?.terminate()
           worker = null
-          pending = 0
+          pending.clear()
         }
         worker.onmessage = ({ data }) => {
-          pending--
+          pending.delete(data.id + '@' + data.start)
           if (data.decoded) {
             timeline.addSegment(data)
             rebuildRanges()
@@ -290,6 +293,9 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
           pump()
         }
       }
+      const startTime = segment.getStartTime()
+      const key = stream.id + '@' + startTime
+      if (pending.has(key)) return
       const buffer = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice().buffer : data.slice(0)
       worker.postMessage({
         buffer,
@@ -297,11 +303,11 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
         rate: Number(stream.audioSamplingRate),
         id: stream.id,
         channels: stream.channelsCount || 2,
-        start: segment.getStartTime(),
+        start: startTime,
         end: segment.getEndTime(),
         offset: segment.timestampOffset ?? 0
       }, [buffer])
-      pending++
+      pending.add(key)
       if (!video.paused && timer == null) {
         start()
       }
@@ -318,5 +324,13 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
       rebuildRanges()
     }
   }
-  return { enqueue, start, stop, pump, configure }
+  return {
+    enqueue,
+    start,
+    stop,
+    pump,
+    configure,
+    normalRate: () => monitor?.normalRate(),
+    setNormalRate: rate => monitor?.setNormalRate(rate)
+  }
 }

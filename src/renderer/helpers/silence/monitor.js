@@ -177,6 +177,16 @@ export function monitorAudio(video, settings, onSpeed, progress) {
     },
     sample,
     boost,
+    normalRate() {
+      return video.playbackRate === boostedRate ? baseRate : undefined
+    },
+    setNormalRate(rate) {
+      if (baseRate == null || video.playbackRate !== boostedRate) return false
+      baseRate = rate
+      if (rate >= boostedRate) restoreSpeed()
+      else onSpeed(boostedRate, rate)
+      return true
+    },
     restore,
     stop() {
       reset()

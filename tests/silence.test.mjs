@@ -588,3 +588,45 @@ test('boost mute is opt-in, reversible during playback and preserves manual mute
   monitor.stop()
   assert.equal(video.muted, true)
 })
+
+test('relative adjustments use normal speed across repeated boosts and restore', () => {
+  const video = Object.assign(new EventTarget(), { playbackRate: 1 })
+  const monitor = monitorAudio(video, { speed: 4, duration: 300, threshold: -45 }, () => {}, () => {})
+  monitor.boost()
+  assert.equal(monitor.setNormalRate(monitor.normalRate() + 0.25), true)
+  assert.equal(video.playbackRate, 4)
+  monitor.setNormalRate(monitor.normalRate() - 0.05)
+  monitor.restore()
+  assert.equal(video.playbackRate, 1.2)
+  monitor.boost()
+  monitor.setNormalRate(4.25)
+  monitor.restore()
+  assert.equal(video.playbackRate, 4.25)
+  monitor.stop()
+})
+
+test('seek and track changes reuse pending analysis even with a replaced cache entry', t => {
+  const jobs = mockAudioWorker(t)
+  const cache = []
+  const timeline = createTimeline()
+  const video = Object.assign(new EventTarget(), { paused: true, currentTime: 1 })
+  let track = 1
+  const controller = createSilenceSkip(video, () => track, () => false, {}, undefined, timeline, cache)
+  const add = id => cacheAudio(cache, new ArrayBuffer(32), {
+    id, type: 'audio', mimeType: 'audio/webm', codecs: 'opus'
+  }, { getStartTime: () => 0, getEndTime: () => 5 }, 1)
+  add(1)
+  controller.start()
+  add(1)
+  video.dispatchEvent(new Event('seeked'))
+  add(2)
+  track = 2
+  controller.pump()
+  track = 1
+  controller.pump()
+  assert.equal(jobs.length, 2)
+  jobs.pop()()
+  jobs.pop()()
+  assert.deepEqual(timeline.segments.map(s => s.id), [2, 1])
+  controller.stop()
+})

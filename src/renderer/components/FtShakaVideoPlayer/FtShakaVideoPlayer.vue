@@ -2029,11 +2029,11 @@ function changeVolume(step) {
  * @param {boolean} snapToClosestInterval
  */
 function changePlayBackRate(delta, snapToClosestInterval = false) {
-  let newPlaybackRateString = (player.getPlaybackRate() + delta).toFixed(2)
+  const currentPlaybackRate = silenceSkip?.normalRate() ?? player.getPlaybackRate()
+  let newPlaybackRateString = (currentPlaybackRate + delta).toFixed(2)
   let newPlaybackRate = parseFloat(newPlaybackRateString)
 
   if (snapToClosestInterval) {
-    const currentPlaybackRate = player.getPlaybackRate()
     const videoPlaybackRateIntervalVal = videoPlaybackRateInterval.value
 
     // Modified from https://github.com/shaka-project/shaka-player/blob/v5.3.2/ui/playback_rate_selection.js#L206-L221
@@ -2056,7 +2056,9 @@ function changePlayBackRate(delta, snapToClosestInterval = false) {
   // The following error is thrown if you go below 0.07:
   // The provided playback rate (0.05) is not in the supported playback range.
   if (newPlaybackRate > 0.07 && newPlaybackRate <= maxVideoPlaybackRate.value) {
-    if (newPlaybackRate === defaultPlaybackRate.value) {
+    if (silenceSkip?.setNormalRate(newPlaybackRate)) {
+      emit('playback-rate-updated', newPlaybackRate)
+    } else if (newPlaybackRate === defaultPlaybackRate.value) {
       player.cancelTrickPlay()
     } else {
       player.trickPlay(newPlaybackRate, false)

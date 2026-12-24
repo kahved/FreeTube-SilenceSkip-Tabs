@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { clearRemoteWatches, playerControls } from '../src/renderer/components/FtShakaVideoPlayer/playerControls.js'
-import { current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
+import { claimSession, savedPage, current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
 
 test('two tabs at the same URL have independent navigation and scroll positions', () => {
   const one = makeTab('/watch/1')
@@ -123,4 +123,34 @@ test('unavailable or disabled remote playback does not interrupt teardown', asyn
   await clearRemoteWatches({})
   await clearRemoteWatches({ remote: { cancelWatchAvailability () { throw new Error('detached') } } })
   await clearRemoteWatches({ remote: { cancelWatchAvailability: () => Promise.reject(new Error('disabled')) } })
+})
+
+test('only the first window owns a session until it closes', async () => {
+  let busy = false
+  const locks = {
+    async request (name, options, withLock) {
+      assert.equal(options.ifAvailable, true)
+      if (busy) return withLock(null)
+      busy = true
+      await withLock({ name })
+      busy = false
+    }
+  }
+  const owner = Promise.withResolvers()
+  assert.equal(await claimSession(locks, 'tabs', owner.promise), true)
+  assert.equal(await claimSession(locks, 'tabs', Promise.resolve()), false)
+  owner.resolve()
+  await owner.promise
+  assert.equal(await claimSession(locks, 'tabs', Promise.resolve()), true)
+  assert.equal(await claimSession(undefined, 'tabs', Promise.resolve()), false)
+})
+
+test('persist video titles without saving unrelated page labels or live state', () => {
+  const page = savedPage({ path: '/watch/42', title: '  My   video ', time: 4, y: 9, playing: true })
+  const raw = JSON.stringify({ pages: [page, { path: '/watch/2', title: {} }], index: 0 })
+  const { tabs } = restore(raw, () => true)
+  assert.equal(current(tabs[0]).title, 'My video')
+  assert.equal(current(tabs[1]).title, '')
+  assert.equal(page.playing, undefined)
+  assert.equal(savedPage({ path: '/search/foo', title: 'query' }).title, undefined)
 })
