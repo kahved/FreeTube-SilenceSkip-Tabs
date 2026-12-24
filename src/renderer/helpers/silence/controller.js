@@ -318,5 +318,5 @@ export function createSilenceSkip(video, activeId, canSkip, settings = {}, onSpe
       rebuildRanges()
     }
   }
-  return { enqueue, start, stop, pump, configure }
+  return { enqueue, start, stop, pump, configure, hasWorker: () => !!worker }
 }

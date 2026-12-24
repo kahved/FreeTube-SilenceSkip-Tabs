@@ -1380,6 +1380,15 @@ function runApp() {
 
   // #endregion navigation history
 
+  ipcMain.handle(IpcChannels.SAMPLE_RESOURCES, (event) => {
+    if (!isFreeTubeUrl(event.senderFrame?.url ?? '')) return
+    const processes = app.getAppMetrics()
+    return {
+      rssMiB: Math.round(processes.reduce((sum, p) => sum + p.memory.workingSetSize, 0) / 1024),
+      cpuPercent: Math.round(processes.reduce((sum, p) => sum + p.cpu.percentCPUUsage, 0) * 10) / 10
+    }
+  })
+
   ipcMain.handle(IpcChannels.GET_SYSTEM_LOCALE, (event) => {
     if (isFreeTubeUrl(event.senderFrame.url)) {
       // we should switch to getPreferredSystemLanguages at some point and iterate through until we find a supported locale

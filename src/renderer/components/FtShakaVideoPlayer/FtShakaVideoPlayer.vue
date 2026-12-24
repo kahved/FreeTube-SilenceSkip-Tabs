@@ -147,6 +147,7 @@ import { trackSavings } from '../../helpers/silence/savings.js'
 import { cacheAudio } from '../../helpers/silence/buffer.js'
 import { createTimeline } from '../../helpers/silence/timeline.js'
 import { isSilenceMuted } from '../../helpers/silence/monitor.js'
+import { probes } from '../../tabs/diagnostics'
 import { createSilenceSkip } from '../../helpers/silence/controller.js'
 import SilenceMenu from './SilenceMenu.vue'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
@@ -2797,6 +2798,10 @@ watch(tabActive, configureSilenceSkip)
 
 onMounted(async () => {
   const videoElement = video.value
+  probes.set(videoElement, () => ({
+    worker: silenceSkip?.hasWorker(),
+    bytes: recentAudio.reduce((total, item) => total + item.data.byteLength, 0)
+  }))
 
   const volume = sessionStorage.getItem('volume')
   if (volume !== null) {
@@ -3312,6 +3317,7 @@ watch(
 // #region tear down
 
 onBeforeUnmount(() => {
+  probes.delete(video.value)
   silenceSkip?.stop()
   savings.close()
   silenceSkip = null

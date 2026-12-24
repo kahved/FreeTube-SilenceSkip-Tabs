@@ -1,0 +1,19 @@
+.performancePanel {
+  position: fixed;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  z-index: 99999;
+  max-block-size: 85vb;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #708090;
+  border-radius: 10px;
+  background: #15202b;
+  color: #effaff;
+  font: 13px/1.4 monospace;
+}
+
+button {
+  margin-inline-end: 8px;
+  cursor: pointer;
+}

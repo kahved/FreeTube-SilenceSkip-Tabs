@@ -12,6 +12,8 @@ ipcRenderer.on(IpcChannels.NATIVE_THEME_UPDATE, (_, shouldUseDarkColors) => {
 let currentUpdateSearchInputTextListener
 
 export default {
+  sampleResources: () => ipcRenderer.invoke(IpcChannels.SAMPLE_RESOURCES),
+
   /**
    * @returns {Promise<string>}
    */

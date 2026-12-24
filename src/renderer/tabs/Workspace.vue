@@ -1,4 +1,8 @@
 <template>
+  <PerformancePanel
+    :tabs="tabs.length"
+    :mounted="mounted.length"
+  />
   <div
     class="tabDock"
     @keydown.esc="menu = null"
@@ -119,9 +123,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatSaved } from '../helpers/silence/metrics.js'
+import PerformancePanel from './PerformancePanel.vue'
 import TabPane from './TabPane.vue'
 import { useWorkspace } from './workspace'
 
@@ -156,7 +161,7 @@ function progress(tab, media) {
   }
 }
 
-const rail = ref(null)
+const rail = useTemplateRef('rail')
 const overflow = ref(false)
 const before = ref(0)
 const after = ref(0)

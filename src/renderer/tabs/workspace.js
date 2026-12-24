@@ -4,6 +4,7 @@ import store from '../store/index'
 import { translateWindowTitle } from '../helpers/strings'
 import { showToast } from '../helpers/utils'
 import { current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from './session'
+import { markSwitch } from './diagnostics'
 import { tabHistory } from './navigation'
 
 const sessionKey = 'ft.openTabs.v1'
@@ -249,6 +250,7 @@ export function useWorkspace(t) {
 
   async function select(tab, fresh = false) {
     if (!tabs.includes(tab) || active.value === tab) return
+    const painted = markSwitch(!!tab.router)
     const old = active.value
     if (old) {
       checkpoint(old)
@@ -262,6 +264,7 @@ export function useWorkspace(t) {
       await mount(tab)
     }
     await mirror(tab)
+    painted?.()
     queue(trimBackground)
   }
 
@@ -442,4 +445,3 @@ export function useWorkspace(t) {
   })
   return { tabs, mounted, selected, label, run, mediaEvent, titleFor }
 }
-
