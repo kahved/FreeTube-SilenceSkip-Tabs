@@ -35,3 +35,13 @@ export function playerControls(registry, container, EmptyElement) {
     }
   }
 }
+
+// Shaka can leave an earlier availability callback registered after UI teardown.
+// Omitting the ID clears all watches on this retiring element only.
+export async function clearRemoteWatches(video) {
+  try {
+    await video?.remote?.cancelWatchAvailability()
+  } catch {
+    // Remote playback may already be disabled or the document detached.
+  }
+}

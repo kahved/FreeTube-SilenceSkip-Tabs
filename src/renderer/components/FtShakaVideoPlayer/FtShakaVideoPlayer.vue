@@ -141,7 +141,7 @@
 <script setup>
 import { FontAwesomeIcon, FontAwesomeLayers } from '@fortawesome/vue-fontawesome'
 import shaka from 'shaka-player'
-import { playerControls } from './playerControls.js'
+import { clearRemoteWatches, playerControls } from './playerControls.js'
 import { createTrackReader } from '../../helpers/silence/track.js'
 import { trackSavings } from '../../helpers/silence/savings.js'
 import { cacheAudio } from '../../helpers/silence/buffer.js'
@@ -3312,6 +3312,7 @@ watch(
 // #region tear down
 
 onBeforeUnmount(() => {
+  clearRemoteWatches(video.value)
   silenceSkip?.stop()
   savings.close()
   silenceSkip = null

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { playerControls } from '../src/renderer/components/FtShakaVideoPlayer/playerControls.js'
+import { clearRemoteWatches, playerControls } from '../src/renderer/components/FtShakaVideoPlayer/playerControls.js'
 import { current, evictionCandidates, idleMs, internalPath, limit, makeTab, move, restore, videoLabel, visit } from '../src/renderer/tabs/session.js'
 
 test('two tabs at the same URL have independent navigation and scroll positions', () => {
@@ -107,4 +107,20 @@ test('keep playback and the 15 most recent idle pages when 100 tabs are open', (
   const candidates = evictionCandidates(background.values(), id => id === 0 || id === 2)
   assert.deepEqual(candidates, background.slice(1, -15).filter(id => id !== 2))
   assert.deepEqual(evictionCandidates(background.slice(-15), () => false), [])
+})
+
+test('disposing a video cancels every remote watch on that element only', async () => {
+  const calls = []
+  const video = { remote: { cancelWatchAvailability (...args) { calls.push([this, args]) } } }
+  await clearRemoteWatches(video)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0][0], video.remote)
+  assert.deepEqual(calls[0][1], [])
+})
+
+test('unavailable or disabled remote playback does not interrupt teardown', async () => {
+  await clearRemoteWatches(null)
+  await clearRemoteWatches({})
+  await clearRemoteWatches({ remote: { cancelWatchAvailability () { throw new Error('detached') } } })
+  await clearRemoteWatches({ remote: { cancelWatchAvailability: () => Promise.reject(new Error('disabled')) } })
 })
