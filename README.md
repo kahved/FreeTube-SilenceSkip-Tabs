@@ -77,7 +77,7 @@ The last command builds for **your operating system** and saves the packages in 
 ## File map
 
 <details>
-<summary><strong>📂 Click to show or hide all 75 files · [A] 47 added · [M] 28 modified</strong></summary>
+<summary><strong>📂 Click to show or hide all 79 files · [A] 48 added · [M] 31 modified</strong></summary>
 
 Compared with [FreeTube at `5df96d4`](https://github.com/FreeTubeApp/FreeTube/tree/5df96d42f23adeb836de451f7d3787d053d2081e). Unchanged files are omitted.
 
@@ -91,6 +91,7 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │   └── workflows/
 │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/approve-upstream.yml">approve-upstream.yml</a>
 │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/ci.yml">ci.yml</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/compress-images.yml">compress-images.yml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-67d1781ad28231cecfb6b80a5ab80556105951f5ddc6f785cc908de8f02b9ece">Diff</a>
 │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/silenceskip.yml">silenceskip.yml</a>
 │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/skiptabs-build.yml">skiptabs-build.yml</a>
 │       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/.github/workflows/skiptabs-release.yml">skiptabs-release.yml</a>
@@ -170,8 +171,10 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/de-DE.yaml">de-DE.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-1fc603cab2f6b35876734bb7b41deda0460547880ddd454209fd2a8d9b51c0dd">Diff</a>
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/en-US.yaml">en-US.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-4eaadcc25bfbd7ab1ba912e36d5e1bcbab346cab59546a970df7546d5fb7a145">Diff</a>
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/es.yaml">es.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-e4c1378f529ec78cdab553c44d2dfd01c0f90d8427154fc03b40f6125aa388c2">Diff</a>
+│       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/eu.yaml">eu.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-859a38fae7fc8eb5b471eba64fbf90fe123926db6d6679c580a6651d64c7b58e">Diff</a>
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/fr-FR.yaml">fr-FR.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-ea939c047a98fbe89a87211b5cd67b316ce1fa6274ed3338f6d8134c917500ee">Diff</a>
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/it.yaml">it.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-3c78cb183ee8bb5195c6e740376db670c97fc197a129027c3bba935987e0847a">Diff</a>
+│       ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/ml.yaml">ml.yaml</a>
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/pt-BR.yaml">pt-BR.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-11a36745c9d2e828548fdbe474ec120e8db2acc3a150bbcaf5fc68e1edc120df">Diff</a>
 │       ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/ru.yaml">ru.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-a2ad2144a4df6a8eb3381b824c82ed68977d782ac7b3f731cf584d3fd8b8bdde">Diff</a>
 │       └── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/static/locales/tr.yaml">tr.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-fec1e36675244df55633b06011a7f901117cfebe9d526707583f9e2352a6f376">Diff</a>
@@ -187,7 +190,8 @@ Select a filename to view its source on `main`. **Diff** shows how a modified fi
 ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/README.md">README.md</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">Diff</a>
 ├── [A] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/SECURITY.md">SECURITY.md</a>
 ├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/eslint.config.mjs">eslint.config.mjs</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-9601a8f6c734c2001be34a2361f76946d19a39a709b5e8c624a2a5a0aade05f2">Diff</a>
-└── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/package.json">package.json</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-7ae45ad102eab3b6d7e7896acd08c427a9b25b346470d7bc6507b6481575d519">Diff</a>
+├── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/package.json">package.json</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-7ae45ad102eab3b6d7e7896acd08c427a9b25b346470d7bc6507b6481575d519">Diff</a>
+└── [M] <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/blob/main/pnpm-lock.yaml">pnpm-lock.yaml</a> · <a href="https://github.com/kahved/FreeTube-SilenceSkip-Tabs/compare/5df96d42f23adeb836de451f7d3787d053d2081e...main#diff-32824c984905bb02bc7ffcef96a77addd1f1602cff71a11fbbfdd7f53ee026bb">Diff</a>
 </pre>
 
 </details>

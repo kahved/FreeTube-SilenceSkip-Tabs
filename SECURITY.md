@@ -17,15 +17,19 @@ The [player baseline](https://github.com/kahved/FreeTube-SilenceSkip-Tabs/commit
 
 The command below applies to builds after the repository rename. For earlier builds, check the original workflow identity (`kahved/FreeTube-SilenceSkip`) in the signed provenance. A rename does not re-sign existing packages.
 
-Use only packages from a successful **Release SkipTabs** or **Build SkipTabs** run on the main branch. Match the run's commit to the release tag. Download SHA256SUMS and your package from the same release. Verify the release archive before extracting it. For Actions downloads, extract the outer artifact ZIP first. Use the enclosed package and the combined SHA256SUMS from packages-checksums in the same run. Run the commands from the download directory.
+For a release, download the package and SHA256SUMS from the same release. Match the release tag to the source commit shown in the successful **Release SkipTabs** run.
+
+For a test build, use a successful **Build SkipTabs** run from `main` or a `candidate/` branch. Extract the outer Actions artifact ZIP and use the enclosed package with the combined SHA256SUMS from the `packages-checksums` artifact in the same run.
+
+Run the checks from the download directory before extracting a portable package archive. On Linux, run `sha256sum --ignore-missing -c SHA256SUMS` and check for `OK` next to your package. On Windows, run `Get-FileHash -Algorithm SHA256 -LiteralPath ".\PACKAGE"` and compare the result with the line for that filename in SHA256SUMS.
+
+Use a current version of [GitHub CLI](https://cli.github.com/) for the attestation check. Replace `PACKAGE` with the downloaded filename, `COMMIT` with the full source commit SHA from the run summary, and `SOURCE_REF` with the run's branch ref. Use `refs/heads/main` for a release or a build from `main`. For a candidate build, use `refs/heads/` followed by the full candidate branch name.
 
 ```sh
-sha256sum --ignore-missing -c SHA256SUMS
-# Set COMMIT to the full source SHA shown in the chosen build summary.
-gh attestation verify ./FreeTube-0.26.1-SkipTabs-20-x86_64.AppImage --source-digest "${COMMIT:?Set COMMIT first}" --source-ref refs/heads/main --repo kahved/FreeTube-SilenceSkip-Tabs --signer-workflow kahved/FreeTube-SilenceSkip-Tabs/.github/workflows/silenceskip.yml
+gh attestation verify "./PACKAGE" --source-digest "COMMIT" --source-ref "SOURCE_REF" --repo kahved/FreeTube-SilenceSkip-Tabs --signer-workflow kahved/FreeTube-SilenceSkip-Tabs/.github/workflows/silenceskip.yml
 ```
 
-On Windows use `Get-FileHash -Algorithm SHA256` with the downloaded package path and compare against the matching line in SHA256SUMS. Use the same gh command with the downloaded package path. A matching checksum alone does not authenticate a publisher. GitHub provenance binds files to a workflow. It does not certify safety or replace Windows code signing. Local builds do not carry the workflow attestation.
+A matching checksum alone does not authenticate a publisher. GitHub provenance binds files to a workflow. It does not certify safety or replace Windows code signing. Local builds do not carry the workflow attestation.
 
 ## Reporting
 
