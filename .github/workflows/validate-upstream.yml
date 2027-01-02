@@ -14,15 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-    outputs:
-      packages: ${{ steps.scope.outputs.packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - id: scope
-        run: node _scripts/upstream-sync.mjs inspect
+      - run: node _scripts/upstream-sync.mjs inspect
   validate:
     needs: inspect
     permissions:
@@ -30,7 +27,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
   packages:
     needs: [inspect, validate]
-    if: inputs.packages || needs.inspect.outputs.packages == 'true'
+    if: inputs.packages
     permissions:
       contents: read
       actions: read

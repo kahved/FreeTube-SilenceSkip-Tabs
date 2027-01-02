@@ -131,9 +131,7 @@ function inspect () {
     .split('\n').map(ref => ref.split('/').at(-1)).filter(tag => /^v\d+\.\d+\.\d+(-beta)?$/.test(tag))
   const reason = classify(files, patch, releases)
   if (reason === 'Review impact') console.warn('::warning::Review impact manually and request packages if needed.')
-  const packages = !['Routine', 'Review impact'].includes(reason)
   report(reason + ' · [Review ' + files.length + ' files](https://github.com/' + repo + '/compare/' + base + '...' + head + ')')
-  appendFileSync(process.env.GITHUB_OUTPUT, 'packages=' + packages + '\n')
 }
 
 export function verifyApproval (run, approved, current, parents, candidate) {
